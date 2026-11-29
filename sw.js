@@ -1,0 +1,92 @@
+'use strict';
+/* مشغل القرآن الكريم — المرحلة 5: Service Worker
+   - الصفحة والملفات الأساسية: من الذاكرة فوراً ثم تحديث في الخلفية
+   - بيانات النص والقرّاء (APIs): الشبكة أولاً، وإن تأخرت أو انقطعت فالنسخة المحفوظة
+   - الخطوط: من الذاكرة مع تحديث خلفي
+   - الصوت: لا يعترضه هذا الملف (يُدار في المرحلة 6 عبر التنزيل الصريح) */
+
+const VERSION = 'v3';
+const SHELL = `qp-shell-${VERSION}`;
+const API = 'quran-api-v1';
+const FONTS = 'qp-fonts-v1';
+const IMAGES = 'qp-images-v1';
+const KEEP = [SHELL, API, FONTS, IMAGES, 'quran-audio-v1'];
+const NET_TIMEOUT = 4000; // بعدها نستخدم النسخة المحفوظة إن وُجدت (اتصال بطيء)
+
+const SHELL_FILES = [
+  './', 'index.html', 'style.css', 'app.js', 'storage.js', 'quran-data.js', 'images.js', 'manifest.json', 'offline.html',
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) if (!KEEP.includes(name)) await caches.delete(name);
+    await self.clients.claim();
+  })());
+});
+
+const timeoutWith = (value, ms) => new Promise(resolve => setTimeout(() => resolve(value), ms));
+
+async function networkFirst(event, cacheName) {
+  const req = event.request;
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(req);
+  const net = fetch(req).then(res => {
+    if (res.ok) { cache.put(req, res.clone()); return res; }
+    return cached || res;
+  });
+  if (!cached) return net;
+  event.waitUntil(net.catch(() => {}));
+  return Promise.race([net.catch(() => cached), timeoutWith(cached, NET_TIMEOUT)]);
+}
+
+async function staleWhileRevalidate(event, cacheName, ignoreSearch) {
+  const req = event.request;
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(req, { ignoreSearch });
+  const net = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; });
+  if (cached) { event.waitUntil(net.catch(() => {})); return cached; }
+  return net;
+}
+
+async function trim(cacheName, max) { // نحدّ عدد الصور المحفوظة
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  for (const k of keys.slice(0, Math.max(0, keys.length - max))) await cache.delete(k);
+}
+
+async function navigate(event) {
+  const cache = await caches.open(SHELL);
+  const cached = await cache.match('index.html');
+  const net = fetch(event.request).then(res => { if (res.ok) cache.put('index.html', res.clone()); return res; });
+  if (cached) { event.waitUntil(net.catch(() => {})); return cached; }
+  try { return await net; } catch {
+    return (await cache.match('offline.html')) || Response.error();
+  }
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (req.mode === 'navigate') return event.respondWith(navigate(event));
+  if (url.origin === self.location.origin) return event.respondWith(staleWhileRevalidate(event, SHELL, true));
+  if (url.hostname === 'api.alquran.cloud' ||
+      (url.hostname === 'ar.wikipedia.org' && url.pathname === '/w/api.php') ||
+      (url.hostname.endsWith('mp3quran.net') && url.pathname.startsWith('/api/'))) {
+    return event.respondWith(networkFirst(event, API));
+  }
+  if (url.hostname === 'upload.wikimedia.org') { // صور القرّاء
+    event.waitUntil(trim(IMAGES, 80));
+    return event.respondWith(staleWhileRevalidate(event, IMAGES, false));
+  }
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    return event.respondWith(staleWhileRevalidate(event, FONTS, false));
+  }
+  // ملفات الصوت وغيرها: دون اعتراض (يتولاها المتصفح مباشرة ويدعم التقديم والتأخير)
+});

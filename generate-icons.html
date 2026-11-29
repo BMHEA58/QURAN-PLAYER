@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مولّد أيقونات التطبيق</title>
+<style>
+  body{font:16px/1.7 system-ui,sans-serif;background:#0b1530;color:#f1e9d2;padding:1.5rem}
+  button{padding:.6rem 1.2rem;border:0;border-radius:.5rem;background:#d4af37;color:#0b1530;font:inherit;font-weight:700;cursor:pointer}
+  #out{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem}
+  figure{margin:0;text-align:center;font-size:.8rem}
+  a{color:#d4af37}
+</style>
+</head>
+<body>
+<!-- أداة للمطوّر تُفتح مرة واحدة: تحوّل الشعار (SVG) إلى أيقونات PNG جاهزة للتحميل. لا علاقة لها بتشغيل الموقع. -->
+<h1>مولّد أيقونات التطبيق</h1>
+<p>اضغط الزر ثم حمّل كل أيقونة وضعها في مجلد <code>icons/</code> بالاسم المعروض.</p>
+<button id="go" type="button">توليد الأيقونات</button>
+<div id="out"></div>
+<script>
+const svg = rx => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="290" cy="240" r="88" fill="#000"/></mask></defs>
+<rect width="512" height="512" rx="${rx}" fill="#0b1530"/>
+<circle cx="256" cy="256" r="170" fill="none" stroke="#d4af37" stroke-width="14"/>
+<circle cx="250" cy="262" r="105" fill="#d4af37" mask="url(#m)"/></svg>`;
+
+// [الاسم، المقاس، زاوية مستديرة؟]  — الأقنعة وأيقونة آبل بلا زوايا مستديرة
+const JOBS = [32, 72, 96, 128, 144, 152, 192, 384, 512].map(s => [`icon-${s}.png`, s, 96])
+  .concat([[`maskable-192.png`, 192, 0], [`maskable-512.png`, 512, 0], [`apple-touch-icon.png`, 180, 0]]);
+
+const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+
+document.getElementById('go').onclick = async () => {
+  const out = document.getElementById('out');
+  out.replaceChildren();
+  for (const [name, size, rx] of JOBS) {
+    const img = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(rx)));
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    c.getContext('2d').drawImage(img, 0, 0, size, size);
+    const fig = document.createElement('figure');
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = name;
+    a.append(c, document.createElement('br'), name);
+    fig.append(a);
+    out.append(fig);
+  }
+};
+</script>
+</body>
+</html>

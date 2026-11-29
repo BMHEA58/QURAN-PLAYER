@@ -1,0 +1,113 @@
+/* مشغل القرآن الكريم — المرحلة 1: الواجهة */
+:root{
+  --ink:#0b1530; --deep:#111d40; --lift:#1b2b5a;
+  --gold:#d4af37; --text:#f1e9d2; --mute:#9aa6c7;
+  --line:rgba(212,175,55,.24);
+  --ui:"Tajawal",system-ui,sans-serif;
+  --quran:"Amiri Quran","Traditional Arabic",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--text);font:400 1rem/1.6 var(--ui)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ico{width:1.3rem;height:1.3rem;fill:currentColor;flex:none}
+
+/* التخطيط الأساسي (الهاتف): شريط علوي + نص متحرك + مشغل سفلي */
+.app{display:flex;flex-direction:column;height:100dvh}
+
+/* الشريط العلوي */
+.topbar{flex:none;background:var(--deep);border-bottom:1px solid var(--line);
+  padding:calc(.6rem + env(safe-area-inset-top)) calc(.9rem + env(safe-area-inset-right)) .6rem calc(.9rem + env(safe-area-inset-left))}
+.brand{margin:0 0 .5rem;font:700 1.15rem/1.3 var(--ui);color:var(--gold)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.tools select,.btn,.toggle{min-height:2.5rem;border:1px solid var(--line);border-radius:.6rem;background:var(--ink);padding:0 .7rem}
+.tools select{width:100%;min-width:0}
+.btn,.toggle{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;font-size:.92rem}
+.btn:hover{background:var(--lift)}
+.toggle input{accent-color:var(--gold)}
+
+/* منطقة النص القرآني */
+.reader{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1.5rem 1rem 2rem}
+.mushaf{max-width:46rem;margin:0 auto}
+.surah-head{text-align:center;padding:.8rem 1rem;margin-bottom:1rem;border-block:1px solid var(--line)}
+.surah-head h2{margin:0;font:400 2rem/1.6 var(--quran);color:var(--gold)}
+.surah-info{margin:0;color:var(--mute);font-size:.9rem}
+.basmala{text-align:center;font:400 1.6rem/2 var(--quran);margin:1rem 0;padding:0 .6rem;border-radius:.6rem;transition:background-color .25s}
+.ayahs{font:400 1.75rem/2.3 var(--quran);text-align:center}
+.ayah{margin:0 0 .5rem;padding:.3rem .7rem;border-radius:.6rem;transition:background-color .25s}
+.ayah.active,.basmala.active{background:rgba(212,175,55,.16);box-shadow:inset 0 0 0 1px var(--line)}
+.ayah-no{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-inline:.45rem;
+  border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);
+  font:400 .95rem/1 var(--ui);vertical-align:middle}
+.trans{display:none;margin:.1rem 0 .9rem;font:400 .95rem/1.6 var(--ui);color:var(--mute);direction:ltr;text-align:center}
+.app:has(#translationToggle:checked) .trans{display:block}
+
+/* المشغل (الهاتف) */
+.player{flex:none;display:grid;gap:.5rem;background:var(--deep);border-top:1px solid var(--line);
+  padding:.7rem calc(.9rem + env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) calc(.9rem + env(safe-area-inset-left))}
+.now{display:flex;align-items:center;gap:.7rem}
+.avatar{flex:none;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;
+  background:var(--lift);border:1.5px solid var(--gold);color:var(--gold);font:400 1.5rem/1 var(--quran)}
+.now-surah{font-weight:700}
+.now-reciter{color:var(--mute);font-size:.88rem}
+.seek{display:flex;align-items:center;gap:.6rem;direction:ltr;color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums}
+.seek input{flex:1;min-width:0;accent-color:var(--gold)}
+.controls{display:flex;justify-content:center;align-items:center;gap:.35rem;direction:ltr}
+.icon-btn{display:grid;place-items:center;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.icon-btn:hover{background:var(--lift)}
+.icon-btn[aria-pressed="true"]{color:var(--gold)}
+.play{width:3.3rem;height:3.3rem;background:var(--gold);color:var(--ink)}
+.play:hover{background:#e3c25a}
+.dl{display:flex;align-items:center;gap:.6rem;color:var(--mute);font-size:.85rem}
+.avatar{overflow:hidden}
+.avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.now-credit{font-size:.72rem;color:var(--mute)}
+.now-credit a{color:inherit}
+.btn.small{min-height:2.2rem;padding:0 .8rem;font-size:.85rem}
+.meta{flex:1;min-width:0}
+dialog{width:min(32rem,calc(100vw - 2rem));max-height:80dvh;overflow-y:auto;padding:1rem;border:1px solid var(--gold);border-radius:.8rem;background:var(--deep);color:var(--text)}
+dialog::backdrop{background:rgba(5,10,25,.75)}
+dialog h2{margin:0 0 .4rem;font:700 1.1rem/1.4 var(--ui);color:var(--gold)}
+.saved-row{display:flex;align-items:center;gap:.5rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.saved-row .t{flex:1;min-width:0;font-size:.92rem}
+.saved-row .t small{display:block;color:var(--mute)}
+.saved-folder{margin-top:.8rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--mute)}
+.saved-folder .btn{margin-top:.4rem;margin-inline-end:.4rem}
+.saved-actions{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+#dlProgress{flex:1;accent-color:var(--gold)}
+
+/* إشعارات وملاحظات */
+.toast{position:fixed;z-index:10;top:calc(.6rem + env(safe-area-inset-top));inset-inline:1rem;margin-inline:auto;max-width:28rem;
+  padding:.7rem 1rem;border:1px solid var(--gold);border-radius:.6rem;background:var(--lift);text-align:center}
+.note{margin:0;text-align:center;font:400 .95rem/1.6 var(--ui);color:var(--mute)}
+select:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
+.app .trans:empty{display:none!important}
+.note .btn{margin-top:.7rem}
+.install{grid-column:1/-1;border-color:var(--gold);color:var(--gold)}
+
+/* مؤشر التحميل حول زر التشغيل */
+.play{position:relative}
+.player.loading .play::after{content:"";position:absolute;inset:-5px;border:3px solid transparent;border-top-color:var(--gold);
+  border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.player.loading .play::after{animation-duration:3s}}
+
+/* الكمبيوتر (16:9): المشغل في جهة والنص في الجهة المقابلة */
+@media (min-width:1000px){
+  .app{display:grid;grid-template-columns:minmax(340px,400px) 1fr;grid-template-rows:auto minmax(0,1fr)}
+  .topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+  .brand{margin:0;white-space:nowrap}
+  .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
+  .tools select{width:11rem}
+  .player{grid-column:1;grid-row:2;align-content:start;gap:1.2rem;padding:2rem;border-top:0;border-inline-end:1px solid var(--line);overflow-y:auto}
+  .reader{grid-column:2;grid-row:2;padding:2.5rem}
+  .controls{gap:.6rem}
+  .now{flex-direction:column;text-align:center;gap:1rem;position:relative}
+  #savedBtn{position:absolute;top:0;inset-inline-end:0}
+  .avatar{width:11rem;height:11rem;font-size:5rem}
+  .now-surah{font-size:1.4rem}
+  .ayahs{font-size:2rem}
+}

@@ -1,5 +1,5 @@
 # للإبلاغ عن ثغرة أمنية في مشغل القرآن الكريم.
 # عدّل Contact باسم حسابك على GitHub (المستودع ← Security ← Advisories يجب أن يكون مفعّلاً).
-Contact: https://github.com/YOUR-USERNAME/quran-player/security/advisories/new
+Contact: https://github.com/bmhea58/quran-player/security/advisories/new
 Expires: 2027-11-29T00:00:00.000Z
 Preferred-Languages: ar, en

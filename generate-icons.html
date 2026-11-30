@@ -5,6 +5,7 @@
 <title>مولّد أيقونات التطبيق</title>
 <style>
   body{font:16px/1.7 system-ui,sans-serif;background:#0b1530;color:#f1e9d2;padding:1.5rem}
+  label,button{margin-inline-end:.8rem}
   button{padding:.6rem 1.2rem;border:0;border-radius:.5rem;background:#d4af37;color:#0b1530;font:inherit;font-weight:700;cursor:pointer}
   #out{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem}
   figure{margin:0;text-align:center;font-size:.8rem}
@@ -12,32 +13,57 @@
 </style>
 </head>
 <body>
-<!-- أداة للمطوّر تُفتح مرة واحدة: تحوّل الشعار (SVG) إلى أيقونات PNG جاهزة للتحميل. لا علاقة لها بتشغيل الموقع. -->
+<!-- أداة للمطوّر تُفتح مرة واحدة: تحوّل أي صورة مربعة (PNG/JPG) إلى كل أيقونات التطبيق. لا علاقة لها بتشغيل الموقع. -->
 <h1>مولّد أيقونات التطبيق</h1>
-<p>اضغط الزر ثم حمّل كل أيقونة وضعها في مجلد <code>icons/</code> بالاسم المعروض.</p>
-<button id="go" type="button">توليد الأيقونات</button>
+<p>اختر صورة مربعة (يُفضّل 1024×1024 فأكثر)، ثم حمّل كل أيقونة وضعها في مجلد <code>icons/</code> بالاسم المعروض.</p>
+<p>
+  <input id="file" type="file" accept="image/*">
+  <label>لون الخلفية للأيقونات القابلة للقص: <input id="bg" type="color" value="#05200e"></label>
+  <button id="go" type="button">توليد الأيقونات</button>
+</p>
 <div id="out"></div>
 <script>
-const svg = rx => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="290" cy="240" r="88" fill="#000"/></mask></defs>
-<rect width="512" height="512" rx="${rx}" fill="#0b1530"/>
-<circle cx="256" cy="256" r="170" fill="none" stroke="#d4af37" stroke-width="14"/>
-<circle cx="250" cy="262" r="105" fill="#d4af37" mask="url(#m)"/></svg>`;
+// [الاسم، المقاس، النوع]  any: الصورة كاملة بزوايا مستديرة | maskable: على خلفية ملوّنة بهامش أمان | apple: ملء الأيقونة
+const JOBS = [32, 72, 96, 128, 144, 152, 192, 384, 512].map(s => [`icon-${s}.png`, s, 'any'])
+  .concat([['maskable-192.png', 192, 'maskable'], ['maskable-512.png', 512, 'maskable'], ['apple-touch-icon.png', 180, 'apple']]);
 
-// [الاسم، المقاس، زاوية مستديرة؟]  — الأقنعة وأيقونة آبل بلا زوايا مستديرة
-const JOBS = [32, 72, 96, 128, 144, 152, 192, 384, 512].map(s => [`icon-${s}.png`, s, 96])
-  .concat([[`maskable-192.png`, 192, 0], [`maskable-512.png`, 512, 0], [`apple-touch-icon.png`, 180, 0]]);
+const load = file => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => ok(img);
+  img.onerror = fail;
+  img.src = URL.createObjectURL(file);
+});
 
-const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+function roundedPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function draw(img, size, kind, bg) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  const scale = kind === 'maskable' ? 0.74 : 1;
+  const a = size * scale, x = (size - a) / 2;
+  if (kind !== 'any') { ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size); }
+  ctx.save();
+  roundedPath(ctx, x, x, a, a, a * 0.135);
+  ctx.clip();
+  ctx.drawImage(img, x, x, a, a);
+  ctx.restore();
+  return c;
+}
 
 document.getElementById('go').onclick = async () => {
+  const f = document.getElementById('file').files[0];
+  if (!f) return alert('اختر صورة أولاً.');
+  const img = await load(f);
+  const bg = document.getElementById('bg').value;
   const out = document.getElementById('out');
   out.replaceChildren();
-  for (const [name, size, rx] of JOBS) {
-    const img = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(rx)));
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    c.getContext('2d').drawImage(img, 0, 0, size, size);
+  for (const [name, size, kind] of JOBS) {
+    const c = draw(img, size, kind, bg);
     const fig = document.createElement('figure');
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');

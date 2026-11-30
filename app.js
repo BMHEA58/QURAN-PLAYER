@@ -6,7 +6,7 @@ const CACHE_TTL = 7 * 864e5; // أسبوع: قوائم القرّاء والسو
 const $ = id => document.getElementById(id);
 
 const el = {
-  reciter: $('reciterSelect'), surah: $('surahSelect'), random: $('randomBtn'),
+  reciterList: $('reciterList'), reciter: $('reciterInput'), surah: $('surahSelect'), random: $('randomBtn'),
   play: $('playBtn'), seek: $('seekBar'), cur: $('tCur'), dur: $('tDur'),
   nowSurah: $('nowSurah'), nowReciter: $('nowReciter'),
   title: $('surahTitle'), info: $('surahInfo'), ayahs: $('ayahsContainer'), toast: $('toast'),
@@ -14,12 +14,15 @@ const el = {
   trans: $('translationToggle'), reader: $('reader'), install: $('installBtn'),
   download: $('downloadBtn'), offline: $('offlineBtn'), savedBtn: $('savedBtn'), saved: $('savedDialog'),
   avatar: $('avatar'), credit: $('avatarCredit'), creditLink: $('avatarLink'),
-  dlBox: $('dlBox'), dlBar: $('dlProgress'), dlText: $('dlText'), dlCancel: $('dlCancel'),
+  dlDialog: $('dlDialog'), dlBox: $('dlBox'), dlBar: $('dlProgress'), dlText: $('dlText'), dlCancel: $('dlCancel'),
   player: document.querySelector('.player'), basmala: $('basmala')
 };
 const audio = new Audio();
 audio.preload = 'none';
 const state = { reciters: [], suwar: new Map(), reciter: null, avail: new Set(), surah: null };
+const reciterBox = Combobox(el.reciter, el.reciterList, {
+  onSelect: v => changeReciter(+v), emptyText: 'لا يوجد قارئ بهذا الاسم'
+});
 
 /* ---------- أدوات مساعدة ---------- */
 let toastTimer;
@@ -90,8 +93,8 @@ async function loadSuwar() {
 
 /* ---------- القوائم ---------- */
 function fillReciters() {
-  el.reciter.replaceChildren(new Option('اختر القارئ', ''));
-  state.reciters.forEach((r, i) => el.reciter.append(new Option(r.name, i)));
+  reciterBox.setItems(state.reciters.map((r, i) => ({ value: i, label: r.name })));
+  reciterBox.setPlaceholder('ابحث عن قارئ أو اخترته من القائمة');
 }
 
 function fillSurahs() {
@@ -121,7 +124,7 @@ function selectReciter(i) {
   warmUp(state.reciter.server);
   showAvatar(state.reciter);
   state.avail = new Set(state.reciter.list.split(',').map(Number));
-  el.reciter.value = i;
+  reciterBox.setValue(i);
   fillSurahs();
 }
 
@@ -483,14 +486,15 @@ async function playSaved(url, autoplay, tok) {
   if (tok === srcToken && autoplay) startPlayback();
 }
 
-function dlProgress(got, total) {
+function dlProgress(got, total, label) {
+  const head = label ? `${label} — ` : '';
   if (total) {
     el.dlBar.max = total;
     el.dlBar.value = got;
-    el.dlText.textContent = `${Math.round(got / total * 100).toLocaleString('ar-EG')}٪ — ${fmtMB(got)}`;
+    el.dlText.textContent = `${head}${Math.round(got / total * 100).toLocaleString('ar-EG')}٪ — ${fmtMB(got)}`;
   } else {
     el.dlBar.removeAttribute('value'); // الحجم غير معروف
-    el.dlText.textContent = fmtMB(got);
+    el.dlText.textContent = head + fmtMB(got);
   }
 }
 
@@ -503,11 +507,12 @@ async function transfer(task) {
     await task(dl.signal, dlProgress);
   } catch (err) {
     console.error(err);
-    toast(err.name === 'AbortError' ? 'أُلغي التنزيل.'
+    const why = err.name === 'AbortError' ? 'أُلغي التنزيل.'
       : err.name === 'QuotaExceededError' ? 'مساحة التخزين ممتلئة. احذف بعض المحفوظات ثم أعد المحاولة.'
       : !navigator.onLine ? 'لا يوجد اتصال بالإنترنت.'
       : err.name === 'TypeError' ? 'تعذّر التنزيل: لم يسمح الخادم بالتنزيل من هذا الموقع.'
-      : 'تعذّر إكمال التنزيل. أعد المحاولة.');
+      : 'تعذّر إكمال التنزيل. أعد المحاولة.';
+    toast(why + (err.done ? ` اكتمل تنزيل ${err.done.toLocaleString('ar-EG')} سورة قبل التوقف.` : ''));
   } finally {
     dl = null;
     el.dlBox.hidden = true;
@@ -523,32 +528,6 @@ function saveBlob(blob, name) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
-}
-
-async function downloadFile() {
-  const info = currentInfo();
-  if (!info) return toast('اختر سورة أولاً.');
-  const name = `${info.surah} - ${info.reciter}.mp3`.replace(/[\\/:*?"<>|]+/g, ' ');
-  const folder = await Offline.folder(true).catch(() => null); // مجلد اختاره المستخدم سابقاً
-  await transfer(async (signal, onProgress) => {
-    let blob;
-    try {
-      blob = Offline.has(info.url) ? await Offline.blob(info.url) : await Offline.fetchBlob(info.url, onProgress, signal);
-    } catch (err) {
-      if (err.name === 'TypeError' && navigator.onLine) { // الخادم لا يسمح بالجلب المباشر
-        window.open(info.url, '_blank', 'noopener');
-        return toast('لم يسمح الخادم بالتنزيل المباشر. فُتح الملف في تبويب جديد لتحفظه منه.');
-      }
-      throw err;
-    }
-    if (folder) {
-      await Offline.writeFile(folder, name, blob);
-      toast(`حُفظ الملف في المجلد: ${folder.name}`);
-    } else {
-      saveBlob(blob, name);
-      toast('بدأ حفظ الملف على جهازك.');
-    }
-  });
 }
 
 async function toggleOffline() {
@@ -607,8 +586,7 @@ async function openSaved() {
   if (!el.saved.open) el.saved.showModal();
 }
 
-async function renderFolder() {
-  const box = $('savedFolder');
+async function renderFolder(box = $('savedFolder')) {
   box.replaceChildren();
   if (!Offline.folderSupported) {
     box.textContent = 'تُحفظ ملفات MP3 في مجلد التنزيلات الافتراضي لجهازك.';
@@ -622,7 +600,7 @@ async function renderFolder() {
   pick.textContent = name ? 'تغيير المجلد' : 'اختيار مجلد';
   pick.addEventListener('click', async () => {
     try { await Offline.pickFolder(); } catch { /* ألغى المستخدم الاختيار */ }
-    renderFolder();
+    renderFolder(box);
   });
   box.append(document.createElement('br'), pick);
   if (name) {
@@ -630,10 +608,115 @@ async function renderFolder() {
     off.type = 'button';
     off.className = 'btn small';
     off.textContent = 'إلغاء المجلد';
-    off.addEventListener('click', async () => { await Offline.forgetFolder(); renderFolder(); });
+    off.addEventListener('click', async () => { await Offline.forgetFolder(); renderFolder(box); });
     box.append(off);
   }
 }
+
+/* ---------- نافذة تنزيل السور (الكل أو اختيار يدوي) ---------- */
+const DL_WARN = 10; // نسأل المستخدم قبل تنزيل أكثر من هذا العدد
+const urlFor = id => `${state.reciter.server}${String(id).padStart(3, '0')}.mp3`;
+const dlChecks = () => [...$('dlList').querySelectorAll('input[type="checkbox"]')];
+
+function updateDlCount() {
+  const n = dlChecks().filter(c => c.checked).length;
+  $('dlCount').textContent = n ? `${n.toLocaleString('ar-EG')} سورة محددة من ${dlChecks().length.toLocaleString('ar-EG')}` : 'لم تُحدَّد أي سورة.';
+  $('dlStart').disabled = !n;
+}
+
+function openDownload() {
+  if (!state.reciter) return toast('اختر قارئاً أولاً.');
+  $('dlSub').textContent = `القارئ: ${state.reciter.name}`;
+  $('dlFilter').value = '';
+  const rows = [...state.avail].sort((a, b) => a - b).map(n => {
+    const s = state.suwar.get(n);
+    if (!s) return null;
+    const label = document.createElement('label');
+    label.className = 'dl-row';
+    label.dataset.key = Combobox.normalize(`${n} ${s.name}`);
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = n;
+    cb.checked = n === state.surah; // السورة الحالية محددة افتراضياً
+    const t = document.createElement('span');
+    t.textContent = `${n.toLocaleString('ar-EG')}. ${s.name}`;
+    label.append(cb, t);
+    if (Offline.has(urlFor(n))) {
+      const b = document.createElement('small');
+      b.textContent = 'محفوظة';
+      label.append(b);
+    }
+    return label;
+  }).filter(Boolean);
+  $('dlList').replaceChildren(...rows);
+  updateDlCount();
+  renderFolder($('dlFolder'));
+  if (!el.dlDialog.open) el.dlDialog.showModal();
+}
+
+async function runBatch(ids, target) {
+  const reciter = state.reciter; // نثبّت القارئ حتى لو غيّره المستخدم أثناء التنزيل
+  const person = reciter.name.split(' — ')[0];
+  const folder = target === 'file' ? await Offline.folder(true).catch(() => null) : null;
+  await transfer(async (signal) => {
+    let ok = 0, fatal = null;
+    const failed = [];
+    for (let k = 0; k < ids.length && !fatal; k++) {
+      const id = ids[k];
+      const name = state.suwar.get(id).name;
+      const num = String(id).padStart(3, '0');
+      const url = `${reciter.server}${num}.mp3`;
+      const label = ids.length > 1 ? `(${(k + 1).toLocaleString('ar-EG')}/${ids.length.toLocaleString('ar-EG')}) ${name}` : name;
+      const prog = (got, total) => dlProgress(got, total, label);
+      prog(0, 0);
+      try {
+        if (target === 'app') {
+          if (!Offline.has(url)) await Offline.save(url, { surah: name, reciter: reciter.name }, prog, signal);
+        } else {
+          const blob = Offline.has(url) ? await Offline.blob(url) : await Offline.fetchBlob(url, prog, signal);
+          const file = `${num} - ${name} - ${person}.mp3`.replace(/[\\/:*?"<>|]+/g, ' ');
+          if (folder) await Offline.writeFile(folder, file, blob);
+          else saveBlob(blob, file);
+        }
+        ok++;
+      } catch (err) {
+        if (err.name === 'TypeError' && navigator.onLine && ids.length === 1 && target === 'file') {
+          window.open(url, '_blank', 'noopener'); // الخادم لا يسمح بالجلب المباشر
+          return toast('لم يسمح الخادم بالتنزيل المباشر. فُتح الملف في تبويب جديد لتحفظه منه.');
+        }
+        if (['AbortError', 'QuotaExceededError', 'TypeError'].includes(err.name)) fatal = err;
+        else { console.warn(name, err); failed.push(name); }
+      }
+    }
+    if (fatal) { fatal.done = ok; throw fatal; }
+    const shown = failed.slice(0, 5).join('، ') + (failed.length > 5 ? '…' : '');
+    toast(`اكتمل تنزيل ${ok.toLocaleString('ar-EG')} من ${ids.length.toLocaleString('ar-EG')}` +
+      (failed.length ? `. تعذّر: ${shown}.` : target === 'file' && folder ? `. المجلد: ${folder.name}` : '.'));
+  });
+  refreshOfflineUi();
+}
+
+$('dlFilter').addEventListener('input', () => {
+  const words = Combobox.normalize($('dlFilter').value).split(' ').filter(Boolean);
+  $('dlList').querySelectorAll('.dl-row').forEach(r => { r.hidden = !words.every(w => r.dataset.key.includes(w)); });
+});
+$('dlAll').addEventListener('click', () => {
+  $('dlList').querySelectorAll('.dl-row:not([hidden]) input').forEach(c => { c.checked = true; });
+  updateDlCount();
+});
+$('dlNone').addEventListener('click', () => { dlChecks().forEach(c => { c.checked = false; }); updateDlCount(); });
+$('dlList').addEventListener('change', updateDlCount);
+$('dlClose').addEventListener('click', () => el.dlDialog.close());
+$('dlStart').addEventListener('click', async () => {
+  const ids = dlChecks().filter(c => c.checked).map(c => +c.value);
+  if (!ids.length) return;
+  const target = document.querySelector('input[name="dlTarget"]:checked').value;
+  if (target === 'app' && !Offline.supported) return toast('الحفظ داخل التطبيق يتطلب فتح الموقع عبر HTTPS.');
+  if (ids.length > DL_WARN &&
+      !confirm(`ستُنزَّل ${ids.length.toLocaleString('ar-EG')} سورة، وقد يتجاوز حجمها عدة غيغابايتات. المتابعة؟`)) return;
+  el.dlDialog.close();
+  await runBatch(ids, target);
+});
 
 /* ---------- صورة القارئ (ويكيبيديا العربية) ---------- */
 let avatarToken = 0, avatarFor = null;
@@ -668,15 +751,14 @@ async function showAvatar(r) {
 }
 
 /* ---------- الأحداث ---------- */
-el.reciter.addEventListener('change', () => {
-  if (el.reciter.value === '') return;
+function changeReciter(i) {
   const wasPlaying = !audio.paused;
-  selectReciter(+el.reciter.value);
+  selectReciter(i);
   if (state.surah === null && !audio.getAttribute('src')) return;
   const keep = state.surah;
   if (keep && state.avail.has(keep)) load(keep, wasPlaying);
   else { stop(); toast('هذه السورة غير متاحة لهذا القارئ. اختر سورة أخرى.'); }
-});
+}
 
 el.surah.addEventListener('change', () => {
   if (el.surah.value) load(+el.surah.value, true);
@@ -741,7 +823,7 @@ el.trans.addEventListener('change', () => {
 });
 addEventListener('pagehide', saveSession);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveSession(); });
-el.download.addEventListener('click', downloadFile);
+el.download.addEventListener('click', openDownload);
 el.offline.addEventListener('click', toggleOffline);
 el.savedBtn.addEventListener('click', openSaved);
 el.dlCancel.addEventListener('click', () => { if (dl) dl.abort(); });
@@ -780,8 +862,9 @@ addEventListener('appinstalled', () => { el.install.hidden = true; });
 
 /* ---------- البدء ---------- */
 (async function init() {
-  el.reciter.disabled = el.surah.disabled = el.random.disabled = true;
-  el.reciter.options[0].text = 'جارٍ تحميل القرّاء…';
+  reciterBox.setDisabled(true);
+  el.surah.disabled = el.random.disabled = true;
+  reciterBox.setPlaceholder('جارٍ تحميل القرّاء…');
   applyPrefs();
   try {
     const [reciters, suwar] = await Promise.all([loadReciters(), loadSuwar(), Offline.ready]);
@@ -789,11 +872,12 @@ addEventListener('appinstalled', () => { el.install.hidden = true; });
     suwar.forEach(s => state.suwar.set(s.id, s));
     fillReciters();
     restorePlayback();
-    el.reciter.disabled = el.random.disabled = false;
+    reciterBox.setDisabled(false);
+    el.random.disabled = false;
     ready = true;
   } catch (err) {
     console.error(err);
-    el.reciter.options[0].text = 'تعذّر تحميل القرّاء';
+    reciterBox.setPlaceholder('تعذّر تحميل القرّاء');
     toast(navigator.onLine
       ? 'تعذّر تحميل قائمة القرّاء. أعد تحميل الصفحة بعد قليل.'
       : 'لا يوجد اتصال بالإنترنت.');

@@ -5,7 +5,7 @@
    - الخطوط: من الذاكرة مع تحديث خلفي
    - الصوت: لا يعترضه هذا الملف (يُدار في المرحلة 6 عبر التنزيل الصريح) */
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `qp-shell-${VERSION}`;
 const API = 'quran-api-v1';
 const FONTS = 'qp-fonts-v1';
@@ -14,7 +14,7 @@ const KEEP = [SHELL, API, FONTS, IMAGES, 'quran-audio-v1'];
 const NET_TIMEOUT = 4000; // بعدها نستخدم النسخة المحفوظة إن وُجدت (اتصال بطيء)
 
 const SHELL_FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'storage.js', 'combobox.js', 'quran-data.js', 'images.js', 'manifest.json', 'offline.html',
+  './', 'index.html', 'style.css', 'app.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
@@ -80,6 +80,10 @@ self.addEventListener('fetch', event => {
       (url.hostname === 'ar.wikipedia.org' && url.pathname === '/w/api.php') ||
       (url.hostname.endsWith('mp3quran.net') && url.pathname.startsWith('/api/'))) {
     return event.respondWith(networkFirst(event, API));
+  }
+  if (url.hostname === 'cdn.jsdelivr.net') { // خط ورش (مجمع الملك فهد) ونص ورش
+    if (url.pathname.startsWith('/gh/thetruetruth/quran-data-kfgqpc')) return event.respondWith(staleWhileRevalidate(event, FONTS, false));
+    if (url.pathname.startsWith('/gh/fawazahmed0/quran-api')) return event.respondWith(staleWhileRevalidate(event, API, false));
   }
   if (url.hostname === 'upload.wikimedia.org') { // صور القرّاء
     event.waitUntil(trim(IMAGES, 80));

@@ -12,6 +12,7 @@ const el = {
   title: $('surahTitle'), info: $('surahInfo'), ayahs: $('ayahsContainer'), toast: $('toast'),
   prev: $('prevBtn'), next: $('nextBtn'), repeat: $('repeatBtn'),
   trans: $('translationToggle'), reader: $('reader'), install: $('installBtn'),
+  riwaya: $('riwayaSelect'), searchBtn: $('searchBtn'), searchDialog: $('searchDialog'),
   download: $('downloadBtn'), offline: $('offlineBtn'), savedBtn: $('savedBtn'), saved: $('savedDialog'),
   avatar: $('avatar'), credit: $('avatarCredit'), creditLink: $('avatarLink'),
   dlDialog: $('dlDialog'), dlBox: $('dlBox'), dlBar: $('dlProgress'), dlText: $('dlText'), dlCancel: $('dlCancel'),
@@ -60,8 +61,16 @@ async function fetchJSON(path) {
 }
 
 /* ---------- جلب البيانات (MP3Quran) ---------- */
+// رواية المصحف من اسمه في MP3Quran: ورش أو حفص أو أخرى (قالون، الدوري...). بلا ذكر رواية نعدّه حفصاً
+function riwayaOf(name) {
+  if (/ورش/.test(name)) return 'warsh';
+  if (/حفص/.test(name)) return 'hafs';
+  if (/قالون|البزي|قنبل|الدوري|السوسي|شعبة|خلاد|خلف|ابن ذكوان|هشام|رويس|روح|ابن وردان|ابن جماز|إسحاق|اسحاق|إدريس|الكسائي|أبو عمرو|ابن كثير|حمزة|يعقوب|ابن عامر|أبي جعفر/.test(name)) return 'other';
+  return 'hafs';
+}
+
 async function loadReciters() {
-  const cached = readCache('reciters');
+  const cached = readCache('reciters2');
   if (cached) return cached;
   const data = await fetchJSON('/reciters?language=ar');
   const list = [];
@@ -73,12 +82,13 @@ async function loadReciters() {
       list.push({
         name: r.moshaf.length > 1 ? `${r.name} — ${m.name}` : r.name,
         server,
-        list: m.surah_list
+        list: m.surah_list,
+        rw: riwayaOf(m.name || '')
       });
     }
   }
   list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  writeCache('reciters', list); // نحفظ النسخة المختصرة فقط
+  writeCache('reciters2', list); // نحفظ النسخة المختصرة فقط
   return list;
 }
 
@@ -141,7 +151,7 @@ function showNow(r, s) {
   const n = s.id.toLocaleString('ar-EG');
   el.title.textContent = /^سورة/.test(s.name) ? s.name : `سورة ${s.name}`;
   el.info.textContent = `${s.makki ? 'مكية' : 'مدنية'}، ترتيبها ${n}`;
-  if (renderedId !== s.id) renderText(s.id);
+  if (renderedKey !== textKey(s.id)) renderText(s.id);
   prepareTimeline(s.id);
   document.title = `${s.name} — ${r.name}`;
   updateMediaSession(r, s);
@@ -178,6 +188,7 @@ function load(id, autoplay, resume) {
   const s = state.suwar.get(id);
   if (!state.reciter || !s) return;
   state.surah = id;
+  pendingAyah = null;
   el.surah.value = id;
   const url = audioUrl();
   audio.preload = 'none'; // لا تحميل قبل طلب التشغيل (ولا قبل قراءة النسخة المحفوظة إن وُجدت)
@@ -220,7 +231,35 @@ function playRandom() {
 }
 
 /* ---------- عرض النص القرآني والترجمة ---------- */
-let textToken = 0, renderedId = null;
+let textToken = 0, renderedKey = null;
+
+/* ---------- رواية النص (حفص عن عاصم / ورش عن نافع) ---------- */
+const RIWAYA_LABEL = { hafs: 'حفص عن عاصم', warsh: 'ورش عن نافع' };
+
+// "تلقائي": رواية القارئ إن كانت ورش، وإلا حفص (نص الروايات الأخرى غير متوفر)
+function effectiveRiwaya() {
+  const pref = el.riwaya.value;
+  if (pref === 'hafs' || pref === 'warsh') return pref;
+  return state.reciter && state.reciter.rw === 'warsh' ? 'warsh' : 'hafs';
+}
+const textKey = id => `${id}:${effectiveRiwaya()}`;
+
+function riwayaNote(rw) {
+  const fallback = el.riwaya.value === 'auto' && state.reciter && state.reciter.rw === 'other';
+  return `نص ${RIWAYA_LABEL[rw]}` + (fallback ? ' (رواية القارئ غير متوفرة نصاً)' : '');
+}
+
+// نص السورة بالرواية المطلوبة، وإن تعذّر نص ورش نعود إلى حفص
+async function surahText(id) {
+  const rw = effectiveRiwaya();
+  try {
+    return { rw, data: await QuranData.getSurah(id, rw) };
+  } catch (err) {
+    if (rw !== 'warsh') throw err;
+    console.warn('تعذّر نص ورش', err);
+    return { rw: 'hafs', data: await QuranData.getSurah(id, 'hafs'), fellBack: true };
+  }
+}
 
 function note(msg, retry) {
   const p = document.createElement('p');
@@ -244,14 +283,16 @@ function ayahCount(n) {
 
 async function renderText(id) {
   const token = ++textToken;
-  renderedId = id;
+  renderedKey = textKey(id);
   el.basmala.hidden = true;
   activeAyah = -2;
   el.ayahs.replaceChildren(note('جارٍ تحميل النص…'));
   $('reader').scrollTop = 0;
   try {
-    const surah = await QuranData.getSurah(id);
+    const { rw, data: surah, fellBack } = await surahText(id);
     if (token !== textToken) return; // تغيّرت السورة أثناء التحميل
+    if (document.body) document.body.dataset.riwaya = rw;
+    if (fellBack) toast('تعذّر تحميل نص ورش، عُرض نص حفص.');
     const frag = document.createDocumentFragment();
     surah.ayahs.forEach((text, i) => {
       const p = document.createElement('p');
@@ -273,12 +314,12 @@ async function renderText(id) {
     syncHighlight();
     el.basmala.hidden = !surah.basmala;
     const s = state.suwar.get(id);
-    el.info.textContent = `${s.makki ? 'مكية' : 'مدنية'}، ${ayahCount(surah.count || surah.ayahs.length)}`;
+    el.info.textContent = `${s.makki ? 'مكية' : 'مدنية'}، ${ayahCount(surah.count || surah.ayahs.length)}، ${riwayaNote(rw)}`;
     if (el.trans.checked) showTranslation(id, token);
   } catch (err) {
     console.error(err);
     if (token !== textToken) return;
-    renderedId = null;
+    renderedKey = null;
     el.ayahs.replaceChildren(note(
       navigator.onLine ? 'تعذّر تحميل نص السورة.' : 'لا يوجد اتصال بالإنترنت.',
       () => renderText(id)));
@@ -289,7 +330,11 @@ async function showTranslation(id, token) {
   try {
     const tr = await QuranData.getTranslation(id);
     if (token !== textToken) return;
-    el.ayahs.querySelectorAll('.trans').forEach((span, i) => { span.textContent = tr[i] || ''; });
+    const spans = el.ayahs.querySelectorAll('.trans');
+    if (spans.length !== tr.length) { // الترجمة بترقيم حفص
+      return toast('الترجمة الإنجليزية بترقيم حفص ولا تطابق عدد آيات هذه السورة في الرواية المعروضة.');
+    }
+    spans.forEach((span, i) => { span.textContent = tr[i]; });
   } catch (err) {
     console.error(err);
     toast('تعذّر تحميل الترجمة الإنجليزية.');
@@ -322,6 +367,11 @@ function currentDuration() {
 function currentAyah() {
   if (!timeline) return -1;
   const dur = currentDuration();
+  if (timeline.kind === 'exact' && !timeline.countChecked) {
+    timeline.countChecked = true; // عدد آيات التوقيت يخالف النص المعروض (اختلاف ترقيم الروايات): نعود للتقدير
+    const shown = timeline.surah.ayahs ? timeline.surah.ayahs.length : null;
+    if (shown !== null && Math.max(...timeline.rows.map(r => r.a)) !== shown) timeline.kind = 'est';
+  }
   if (timeline.kind === 'exact' && dur && !timeline.checked) {
     timeline.checked = true; // توقيت لا يتناسب مع طول الملف الصوتي: نعود للتقدير
     const last = timeline.rows[timeline.rows.length - 1].e;
@@ -365,12 +415,13 @@ async function prepareTimeline(id) {
   timeline = null;
   setActive(-1);
   const [surah, exact] = await Promise.all([
-    QuranData.getSurah(id).catch(() => null),
+    surahText(id).then(r => r.data).catch(() => null),
     QuranData.getTiming(state.reciter.server, id)
   ]);
   if (token !== tlToken || !surah) return;
   timeline = { kind: exact ? 'exact' : 'est', rows: exact && exact.map(([a, s, e]) => ({ a, s, e })), surah };
   syncHighlight();
+  applyPendingAyah();
 }
 
 /* ---------- التنقل والتحكم ---------- */
@@ -408,7 +459,7 @@ function saveSession() {
       server: state.reciter ? state.reciter.server : null,
       surah: state.surah,
       t: state.surah ? (pendingSeek || audio.currentTime) : 0,
-      d, repeat: audio.loop, trans: el.trans.checked
+      d, repeat: audio.loop, trans: el.trans.checked, riwaya: el.riwaya.value
     }));
   } catch { /* تجاهل */ }
 }
@@ -419,6 +470,7 @@ function applyPrefs() {
   const s = readSession();
   setRepeat(!!s.repeat);
   el.trans.checked = !!s.trans;
+  el.riwaya.value = ['auto', 'hafs', 'warsh'].includes(s.riwaya) ? s.riwaya : 'auto';
 }
 function restorePlayback() {
   const s = readSession();
@@ -613,6 +665,101 @@ async function renderFolder(box = $('savedFolder')) {
   }
 }
 
+/* ---------- التشغيل من آية محددة ---------- */
+let pendingAyah = null;
+
+// بداية الآية بالمللي ثانية: من التوقيت الدقيق أو التقدير. null = لم يجهز بعد، -1 = الآية غير موجودة
+function ayahStartMs(a) {
+  if (!timeline) return null;
+  currentAyah(); // يتحقق من التوقيت الدقيق ويحسب التقدير إن عُرفت مدة الملف
+  if (timeline.kind === 'est' && (!currentDuration() || !timeline.est)) return null;
+  const rows = timeline.kind === 'est' ? timeline.est : timeline.rows;
+  const r = rows.find(x => x.a === a);
+  return r ? r.s : -1;
+}
+
+function applyPendingAyah() {
+  if (pendingAyah === null) return;
+  const ms = ayahStartMs(pendingAyah);
+  if (ms === null) return; // ننتظر التوقيت أو مدة الملف الصوتي
+  pendingAyah = null;
+  if (ms < 0) return;
+  lastUserScroll = 0; // نسمح للنص بالتمرير إلى الآية
+  activeAyah = -2;
+  if (isFinite(audio.duration) && audio.duration) { pendingSeek = 0; audio.currentTime = ms / 1000; }
+  else pendingSeek = ms / 1000; // يُطبَّق عند تحميل بيانات الملف
+  syncHighlight();
+}
+
+function playFromAyah(sid, ayah) {
+  if (!state.reciter) { toast('اختر القارئ أولاً، ثم اختر الآية.'); el.reciter.focus(); return; }
+  if (!state.avail.has(sid)) return toast('هذه السورة غير متاحة لدى القارئ الحالي. اختر قارئاً آخر.');
+  if (state.surah === sid) { // السورة محمّلة: ننتقل داخلها
+    pendingAyah = ayah;
+    applyPendingAyah();
+    if (audio.paused) startPlayback();
+    return;
+  }
+  load(sid, true); // load() يصفّر pendingAyah، فنضبطه بعده
+  pendingAyah = ayah;
+  applyPendingAyah();
+}
+
+/* ---------- البحث في الآيات ---------- */
+let searchTimer;
+const surahName = id => (state.suwar.get(id) || {}).name || `سورة ${id}`;
+
+function renderResults() {
+  if (!AyahSearch.isReady()) return;
+  const q = $('searchInput').value;
+  const status = $('searchStatus');
+  const res = AyahSearch.search(q, 100);
+  if (!res.words.length) {
+    $('searchResults').replaceChildren();
+    status.textContent = q.trim() ? 'اكتب حرفين على الأقل.' : 'اكتب جزءاً من الآية. لا يلزم التشكيل ولا دقة الهمزات.';
+    return;
+  }
+  status.textContent = !res.total ? 'لا نتائج. جرّب كلمة أقصر.'
+    : `${res.total.toLocaleString('ar-EG')} نتيجة` + (res.total > res.items.length ? ` (تُعرض أول ${res.items.length.toLocaleString('ar-EG')})` : '');
+  $('searchResults').replaceChildren(...res.items.map(it => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sr-item';
+    const head = document.createElement('b');
+    head.textContent = `${surahName(it.s)} — الآية ${it.n.toLocaleString('ar-EG')}`;
+    const q2 = document.createElement('div');
+    q2.className = 'q';
+    let pos = 0;
+    for (const [a, b] of it.ranges) { // تظليل كلمات البحث
+      q2.append(it.text.slice(pos, a));
+      const m = document.createElement('mark');
+      m.textContent = it.text.slice(a, b);
+      q2.append(m);
+      pos = b;
+    }
+    q2.append(it.text.slice(pos));
+    btn.append(head, q2);
+    btn.addEventListener('click', () => { el.searchDialog.close(); playFromAyah(it.s, it.n); });
+    return btn;
+  }));
+}
+
+async function openSearch() {
+  if (!el.searchDialog.open) el.searchDialog.showModal();
+  $('searchInput').focus();
+  if (AyahSearch.isReady()) return renderResults();
+  $('searchStatus').textContent = 'جارٍ تجهيز فهرس البحث (يُحمَّل مرة واحدة ثم يُحفظ على جهازك)…';
+  try {
+    await AyahSearch.load();
+    renderResults();
+  } catch (err) {
+    console.error(err);
+    $('searchStatus').textContent = navigator.onLine
+      ? 'تعذّر تحميل فهرس البحث. أعد المحاولة بعد قليل.'
+      : 'يحتاج البحث إلى اتصال بالإنترنت في أول استخدام فقط.';
+  }
+}
+
 /* ---------- نافذة تنزيل السور (الكل أو اختيار يدوي) ---------- */
 const DL_WARN = 10; // نسأل المستخدم قبل تنزيل أكثر من هذا العدد
 const urlFor = id => `${state.reciter.server}${String(id).padStart(3, '0')}.mp3`;
@@ -792,6 +939,7 @@ audio.addEventListener('error', () => {
 audio.addEventListener('loadedmetadata', () => {
   el.dur.textContent = fmt(audio.duration);
   if (pendingSeek) { audio.currentTime = pendingSeek; pendingSeek = 0; }
+  applyPendingAyah();
   updatePosition();
   syncHighlight();
 });
@@ -821,6 +969,13 @@ el.trans.addEventListener('change', () => {
   saveSession();
   if (el.trans.checked && state.surah) showTranslation(state.surah, textToken);
 });
+el.riwaya.addEventListener('change', () => {
+  saveSession();
+  if (state.surah) { renderedKey = null; renderText(state.surah); prepareTimeline(state.surah); }
+});
+el.searchBtn.addEventListener('click', openSearch);
+$('searchClose').addEventListener('click', () => el.searchDialog.close());
+$('searchInput').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 150); });
 addEventListener('pagehide', saveSession);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveSession(); });
 el.download.addEventListener('click', openDownload);

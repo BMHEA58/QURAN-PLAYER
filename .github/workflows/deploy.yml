@@ -27,7 +27,7 @@ jobs:
       - name: تجهيز ملفات الموقع
         run: |
           mkdir _site
-          cp -r index.html style.css app.js storage.js quran-data.js images.js combobox.js sw.js \
+          cp -r index.html style.css app.js storage.js quran-data.js images.js combobox.js search.js sw.js \
                 manifest.json offline.html icons .well-known _site/
 
       - name: التأكد من اكتمال الملفات المنشورة

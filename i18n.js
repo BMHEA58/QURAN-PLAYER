@@ -127,7 +127,7 @@ const I18n = (() => {
     'جارٍ تحميل القرّاء…': 'Loading reciters…',
     'تعذّر تحميل القرّاء': 'Could not load reciters',
     'تعذّر تحميل قائمة القرّاء. أعد تحميل الصفحة بعد قليل.': 'Could not load the reciters list. Reload the page shortly.',
-    'اختر قارئاً وسورة للبدء': 'Choose a reciter and a surah to begin'
+    'اختر قارئاً وسورة للبدء': 'Choose a reciter and a surah to begin',
     'أقسام المنصة': 'Platform sections',
     'القرآن الكريم': 'Quran',
     'البث المباشر': 'Live radio',
@@ -287,7 +287,7 @@ const I18n = (() => {
     'جارٍ تحميل القرّاء…': 'Chargement des récitateurs…',
     'تعذّر تحميل القرّاء': 'Récitateurs indisponibles',
     'تعذّر تحميل قائمة القرّاء. أعد تحميل الصفحة بعد قليل.': 'Impossible de charger la liste des récitateurs. Rechargez la page dans un instant.',
-    'اختر قارئاً وسورة للبدء': 'Choisissez un récitateur et une sourate pour commencer'
+    'اختر قارئاً وسورة للبدء': 'Choisissez un récitateur et une sourate pour commencer',
     'أقسام المنصة': 'Sections de la plateforme',
     'القرآن الكريم': 'Coran',
     'البث المباشر': 'Radio en direct',

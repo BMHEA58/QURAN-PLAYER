@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>(function(){try{var l=localStorage.getItem('qp:lang')||(navigator.language||'ar').slice(0,2).toLowerCase();if(l==='en'||l==='fr'){var d=document.documentElement;d.lang=l;d.dir='ltr'}}catch(e){}})();</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1530">
+<meta name="app-version" content="v8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مشغل القرآن">
@@ -11,7 +13,7 @@
 <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="description" content="مشغل القرآن الكريم: استمع إلى تلاوات أكثر من 200 قارئ، واقرأ النص العثماني والترجمة، وحمّل السور للاستماع دون إنترنت.">
+<meta name="description" data-i18n-attr="content" content="مشغل القرآن الكريم: استمع إلى تلاوات أكثر من 200 قارئ، واقرأ النص العثماني والترجمة، وحمّل السور للاستماع دون إنترنت.">
 <title>مشغل القرآن الكريم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +28,7 @@
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm5 16H7v-2h10v2zm-6.7-4L7 10.7l1.4-1.4 1.9 1.9 5.3-5.3L17 7.3 10.3 14z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></g></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
@@ -38,35 +41,52 @@
   <header class="topbar">
     <div class="titlebar">
       <img class="logo" src="icons/icon-96.png" alt="" width="96" height="96">
-      <h1 class="brand">مشغل القرآن الكريم</h1>
-      <button id="installBtn" class="btn install" type="button" hidden>تثبيت التطبيق<span class="wide"> على جهازك</span></button>
-      <button id="searchBtn" class="icon-btn" type="button" aria-label="بحث في آيات القرآن الكريم" title="بحث في الآيات"><svg class="ico"><use href="#i-search"/></svg></button>
+      <h1 class="brand" data-i18n>مشغل القرآن الكريم</h1>
+      <button id="installBtn" class="btn install" type="button" hidden><span data-i18n>تثبيت</span><span class="mid" data-i18n>التطبيق</span><span class="wide" data-i18n>على جهازك</span></button>
+      <button id="searchBtn" class="icon-btn" type="button" aria-label="بحث في آيات القرآن الكريم" title="بحث في الآيات" data-i18n-attr="aria-label,title"><svg class="ico"><use href="#i-search"/></svg></button>
+      <button id="langBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="اللغة" title="اللغة" data-i18n-attr="aria-label,title"><svg class="ico"><use href="#i-globe"/></svg></button>
+      <div id="langMenu" class="menu" role="menu" hidden></div>
     </div>
     <div class="tools">
       <div class="combo">
-        <input id="reciterInput" type="text" role="combobox" aria-label="القارئ" aria-expanded="false" aria-controls="reciterList"
+        <input id="reciterInput" type="text" role="combobox" aria-label="القارئ" data-i18n-attr="aria-label" aria-expanded="false" aria-controls="reciterList"
                aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
                placeholder="جارٍ تحميل القرّاء…" disabled>
-        <ul id="reciterList" role="listbox" aria-label="القرّاء" hidden></ul>
+        <ul id="reciterList" role="listbox" aria-label="القرّاء" data-i18n-attr="aria-label" hidden></ul>
       </div>
-      <select id="surahSelect" aria-label="السورة"><option>اختر السورة</option></select>
+      <select id="surahSelect" aria-label="السورة" data-i18n-attr="aria-label"><option>اختر السورة</option></select>
       <button id="randomBtn" class="btn" type="button">
         <svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>
-        <span>قارئ وسورة عشوائيان</span>
+        <span data-i18n>قارئ وسورة عشوائيان</span>
       </button>
       <label class="toggle">
         <input type="checkbox" id="translationToggle">
-        <span>الترجمة الإنجليزية</span>
+        <span data-i18n>الترجمة الإنجليزية</span>
       </label>
-      <select id="riwayaSelect" aria-label="رواية النص">
-        <option value="auto">رواية النص: تلقائي</option>
-        <option value="hafs">حفص عن عاصم</option>
-        <option value="warsh">ورش عن نافع</option>
+      <select id="riwayaSelect" aria-label="رواية النص" data-i18n-attr="aria-label">
+        <option value="auto" data-i18n>رواية النص: تلقائي</option>
+        <option value="hafs" data-i18n>حفص عن عاصم</option>
+        <option value="warsh" data-i18n>ورش عن نافع</option>
       </select>
     </div>
   </header>
 
   <main class="reader" id="reader" tabindex="-1">
+    <div class="reader-tools">
+      <button id="fontBtn" class="icon-btn" type="button" aria-expanded="false" aria-controls="fontPanel" aria-label="حجم خط القرآن" title="حجم خط القرآن" data-i18n-attr="aria-label,title"><span aria-hidden="true">Aa</span></button>
+      <div id="fontPanel" class="font-panel" hidden>
+        <label for="fontRange" data-i18n>حجم خط القرآن</label>
+        <div class="font-row">
+          <button id="fontMinus" class="btn small" type="button" aria-label="تصغير الخط" data-i18n-attr="aria-label">A−</button>
+          <input id="fontRange" type="range" min="70" max="220" step="5" value="100">
+          <button id="fontPlus" class="btn small" type="button" aria-label="تكبير الخط" data-i18n-attr="aria-label">A+</button>
+        </div>
+        <div class="font-row">
+          <span id="fontValue">100٪</span>
+          <button id="fontReset" class="btn small" type="button" data-i18n>إعادة الضبط</button>
+        </div>
+      </div>
+    </div>
     <article class="mushaf">
       <header class="surah-head">
         <h2 id="surahTitle">اختر سورة</h2>
@@ -75,90 +95,96 @@
       <p class="basmala" id="basmala" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
 
       <div class="ayahs" id="ayahsContainer"><p class="note">اختر قارئاً وسورة، أو اضغط «قارئ وسورة عشوائيان».</p></div>
+      <footer class="community" id="community" hidden>
+        <p data-i18n>لمناقشة الإضافات والنقائص وتحسين الموقع</p>
+        <a id="communityLink" class="btn" href="#" target="_blank" rel="noopener noreferrer"><span data-i18n>انضم إلى مجتمعنا على واتساب</span></a>
+      </footer>
     </article>
   </main>
 
-  <aside class="player" aria-label="المشغل">
+  <aside class="player" aria-label="المشغل" data-i18n-attr="aria-label">
     <div class="now">
       <div class="avatar" id="avatar" aria-hidden="true"><span>ق</span></div>
       <div class="meta">
         <div class="now-surah" id="nowSurah">اختر سورة</div>
         <div class="now-reciter" id="nowReciter">اختر قارئاً</div>
-        <div class="now-credit" id="avatarCredit" hidden><a id="avatarLink" href="#" target="_blank" rel="noopener">الصورة: ويكيبيديا</a></div>
+        <div class="now-credit" id="avatarCredit" hidden><a id="avatarLink" href="#" target="_blank" rel="noopener" data-i18n>الصورة: ويكيبيديا</a></div>
       </div>
-      <button id="savedBtn" class="icon-btn" type="button" aria-label="السور المحفوظة للاستماع دون إنترنت"><svg class="ico"><use href="#i-folder"/></svg></button>
+      <button id="savedBtn" class="icon-btn" type="button" aria-label="السور المحفوظة للاستماع دون إنترنت" data-i18n-attr="aria-label"><svg class="ico"><use href="#i-folder"/></svg></button>
     </div>
 
     <div class="seek">
       <span id="tCur">0:00</span>
-      <input id="seekBar" type="range" min="0" max="100" value="0" aria-label="موضع التشغيل">
+      <input id="seekBar" type="range" min="0" max="100" value="0" aria-label="موضع التشغيل" data-i18n-attr="aria-label">
       <span id="tDur">0:00</span>
     </div>
 
     <div class="controls">
-      <button id="repeatBtn" class="icon-btn" type="button" aria-label="تكرار السورة" aria-pressed="false"><svg class="ico"><use href="#i-repeat"/></svg></button>
-      <button id="prevBtn" class="icon-btn" type="button" aria-label="السورة السابقة"><svg class="ico"><use href="#i-prev"/></svg></button>
+      <button id="repeatBtn" class="icon-btn" type="button" aria-label="تكرار السورة" data-i18n-attr="aria-label" aria-pressed="false"><svg class="ico"><use href="#i-repeat"/></svg></button>
+      <button id="prevBtn" class="icon-btn" type="button" aria-label="السورة السابقة" data-i18n-attr="aria-label"><svg class="ico"><use href="#i-prev"/></svg></button>
       <button id="playBtn" class="icon-btn play" type="button" aria-label="تشغيل"><svg class="ico"><use href="#i-play"/></svg></button>
-      <button id="nextBtn" class="icon-btn" type="button" aria-label="السورة التالية"><svg class="ico"><use href="#i-next"/></svg></button>
-      <button id="downloadBtn" class="icon-btn" type="button" aria-label="تحميل السورة"><svg class="ico"><use href="#i-download"/></svg></button>
+      <button id="nextBtn" class="icon-btn" type="button" aria-label="السورة التالية" data-i18n-attr="aria-label"><svg class="ico"><use href="#i-next"/></svg></button>
+      <button id="downloadBtn" class="icon-btn" type="button" aria-label="تحميل السورة" data-i18n-attr="aria-label"><svg class="ico"><use href="#i-download"/></svg></button>
       <button id="offlineBtn" class="icon-btn" type="button" aria-label="حفظ السورة للاستماع دون إنترنت" aria-pressed="false"><svg class="ico"><use href="#i-offline"/></svg></button>
     </div>
 
     <div class="dl" id="dlBox" hidden>
       <progress id="dlProgress" max="100" value="0"></progress>
       <span id="dlText"></span>
-      <button id="dlCancel" class="btn small" type="button">إلغاء</button>
+      <button id="dlCancel" class="btn small" type="button" data-i18n>إلغاء</button>
     </div>
   </aside>
 
 </div>
 
 <dialog id="searchDialog" aria-labelledby="searchTitle">
-  <h2 id="searchTitle">بحث في آيات القرآن الكريم</h2>
-  <input id="searchInput" type="search" placeholder="اكتب جزءاً من الآية…" aria-label="نص البحث" autocomplete="off" enterkeyhint="search">
+  <h2 id="searchTitle" data-i18n>بحث في آيات القرآن الكريم</h2>
+  <input id="searchInput" type="search" placeholder="اكتب جزءاً من الآية…" aria-label="نص البحث" data-i18n-attr="placeholder,aria-label" autocomplete="off" enterkeyhint="search">
   <p id="searchStatus" class="dl-hint"></p>
   <div id="searchResults" class="sr-list"></div>
-  <p class="dl-hint">اختر آية لبدء التلاوة منها بصوت القارئ الحالي. الانتقال دقيق للقرّاء الذين لهم توقيت رسمي في MP3Quran، وتقريبي لغيرهم.</p>
+  <p class="dl-hint" data-i18n>اختر آية لبدء التلاوة منها بصوت القارئ الحالي. الانتقال دقيق للقرّاء الذين لهم توقيت رسمي في MP3Quran، وتقريبي لغيرهم.</p>
   <div class="saved-actions">
-    <button id="searchClose" class="btn small" type="button">إغلاق</button>
+    <button id="searchClose" class="btn small" type="button" data-i18n>إغلاق</button>
   </div>
 </dialog>
 
 <dialog id="dlDialog" aria-labelledby="dlTitle">
-  <h2 id="dlTitle">تنزيل السور</h2>
+  <h2 id="dlTitle" data-i18n>تنزيل السور</h2>
   <p id="dlSub" class="note"></p>
   <div class="dl-target">
-    <label><input type="radio" name="dlTarget" value="file" checked> <span>ملفات MP3 على جهازي</span></label>
-    <label><input type="radio" name="dlTarget" value="app"> <span>حفظ داخل التطبيق (للاستماع دون إنترنت)</span></label>
+    <label><input type="radio" name="dlTarget" value="file" checked> <span data-i18n>ملفات MP3 على جهازي</span></label>
+    <label><input type="radio" name="dlTarget" value="app"> <span data-i18n>حفظ داخل التطبيق (للاستماع دون إنترنت)</span></label>
   </div>
   <div class="dl-tools">
-    <input id="dlFilter" type="search" placeholder="ابحث في السور…" aria-label="بحث في السور" autocomplete="off">
-    <button id="dlAll" class="btn small" type="button">تحديد الكل</button>
-    <button id="dlNone" class="btn small" type="button">إلغاء التحديد</button>
+    <input id="dlFilter" type="search" placeholder="ابحث في السور…" aria-label="بحث في السور" data-i18n-attr="placeholder,aria-label" autocomplete="off">
+    <button id="dlAll" class="btn small" type="button" data-i18n>تحديد الكل</button>
+    <button id="dlNone" class="btn small" type="button" data-i18n>إلغاء التحديد</button>
   </div>
   <div id="dlList" class="dl-list"></div>
   <p id="dlCount" class="dl-hint"></p>
-  <p class="dl-hint">عند البحث يحدّد «تحديد الكل» نتائج البحث فقط. وقد يطلب المتصفح السماح بتنزيل ملفات متعددة.</p>
+  <p class="dl-hint" data-i18n>عند البحث يحدّد «تحديد الكل» نتائج البحث فقط. وقد يطلب المتصفح السماح بتنزيل ملفات متعددة.</p>
   <div id="dlFolder" class="saved-folder"></div>
   <div class="saved-actions">
-    <button id="dlStart" class="btn small" type="button">ابدأ التنزيل</button>
-    <button id="dlClose" class="btn small" type="button">إغلاق</button>
+    <button id="dlStart" class="btn small" type="button" data-i18n>ابدأ التنزيل</button>
+    <button id="dlClose" class="btn small" type="button" data-i18n>إغلاق</button>
   </div>
 </dialog>
 
 <dialog id="savedDialog" aria-labelledby="savedTitle">
-  <h2 id="savedTitle">المحفوظات للاستماع دون إنترنت</h2>
+  <h2 id="savedTitle" data-i18n>المحفوظات للاستماع دون إنترنت</h2>
   <p id="savedInfo" class="note"></p>
   <div id="savedBody"></div>
   <div id="savedFolder" class="saved-folder"></div>
+  <p id="appVersion" class="dl-hint"></p>
   <div class="saved-actions">
-    <button id="savedClear" class="btn small" type="button">حذف الكل</button>
-    <button id="savedClose" class="btn small" type="button">إغلاق</button>
+    <button id="savedClear" class="btn small" type="button" data-i18n>حذف الكل</button>
+    <button id="savedClose" class="btn small" type="button" data-i18n>إغلاق</button>
   </div>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="i18n.js"></script>
 <script src="storage.js"></script>
 <script src="combobox.js"></script>
 <script src="quran-data.js"></script>

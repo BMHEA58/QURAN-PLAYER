@@ -5,7 +5,7 @@
    - الخطوط: من الذاكرة مع تحديث خلفي
    - الصوت: لا يعترضه هذا الملف (يُدار في المرحلة 6 عبر التنزيل الصريح) */
 
-const VERSION = 'v5';
+const VERSION = 'v8';
 const SHELL = `qp-shell-${VERSION}`;
 const API = 'quran-api-v1';
 const FONTS = 'qp-fonts-v1';
@@ -14,12 +14,15 @@ const KEEP = [SHELL, API, FONTS, IMAGES, 'quran-audio-v1'];
 const NET_TIMEOUT = 4000; // بعدها نستخدم النسخة المحفوظة إن وُجدت (اتصال بطيء)
 
 const SHELL_FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
+  './', 'index.html', 'style.css', 'app.js', 'i18n.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' = نجلب النسخة الحالية من الخادم لا من ذاكرة المتصفح (لئلا تُحفظ ملفات قديمة بجوار صفحة جديدة)
+  event.waitUntil(caches.open(SHELL)
+    .then(c => c.addAll(SHELL_FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -48,7 +51,9 @@ async function staleWhileRevalidate(event, cacheName, ignoreSearch) {
   const req = event.request;
   const cache = await caches.open(cacheName);
   const cached = await cache.match(req, { ignoreSearch });
-  const net = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; });
+  // ملفات الموقع: نتحقق من الخادم مباشرة عند التحديث الخلفي (no-cache) فلا تعلق نسخة قديمة من ذاكرة HTTP
+  const net = fetch(ignoreSearch ? new Request(req.url, { cache: 'no-cache' }) : req)
+    .then(res => { if (res.ok) cache.put(req, res.clone()); return res; });
   if (cached) { event.waitUntil(net.catch(() => {})); return cached; }
   return net;
 }
@@ -62,7 +67,8 @@ async function trim(cacheName, max) { // نحدّ عدد الصور المحفو
 async function navigate(event) {
   const cache = await caches.open(SHELL);
   const cached = await cache.match('index.html');
-  const net = fetch(event.request).then(res => { if (res.ok) cache.put('index.html', res.clone()); return res; });
+  const net = fetch(new Request(event.request.url, { cache: 'no-cache' }))
+    .then(res => { if (res.ok) cache.put('index.html', res.clone()); return res; });
   if (cached) { event.waitUntil(net.catch(() => {})); return cached; }
   try { return await net; } catch {
     return (await cache.match('offline.html')) || Response.error();

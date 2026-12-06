@@ -128,11 +128,11 @@ const QuranData = (() => {
     return s;
   }
 
-  async function loadTranslation(n) {
-    let t = recall('tr', n);
+  async function loadTranslation(n, edition) {
+    let t = recall('tr', `${edition}_${n}`);
     if (!Array.isArray(t)) {
-      t = (await fetchEdition(n, 'en.sahih')).ayahs.map(a => a.text.trim());
-      persist('tr', n, t);
+      t = (await fetchEdition(n, edition)).ayahs.map(a => a.text.trim());
+      persist('tr', `${edition}_${n}`, t);
     }
     return t;
   }
@@ -184,7 +184,8 @@ const QuranData = (() => {
   return {
     // rw: 'hafs' (الافتراضي) أو 'warsh'
     getSurah: (n, rw) => (rw === 'warsh' ? memo(surahCache, 'w' + n, () => loadWarsh(n)) : memo(surahCache, n, loadSurah)),
-    getTranslation: n => memo(translationCache, n, loadTranslation),
+    // edition: نسخة الترجمة في AlQuran Cloud (en.sahih، fr.hamidullah…)
+    getTranslation: (n, edition = 'en.sahih') => memo(translationCache, `${edition}:${n}`, () => loadTranslation(n, edition)),
     getTiming, stripBasmala, splitBasmala, letterCount
   };
 })();

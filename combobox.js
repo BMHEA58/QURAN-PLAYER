@@ -16,7 +16,11 @@ function Combobox(input, list, { onSelect, emptyText = 'لا نتائج' } = {})
     if (row && row.dataset && row.dataset.i !== undefined) {
       row.classList.add('active');
       input.setAttribute('aria-activedescendant', row.id);
-      if (scroll) row.scrollIntoView({ block: 'nearest' });
+      if (scroll) { // نمرّر القائمة نفسها فقط (لا الصفحة)
+        const top = row.offsetTop, bottom = top + row.offsetHeight;
+        if (top < list.scrollTop) list.scrollTop = top;
+        else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+      }
     } else {
       input.removeAttribute('aria-activedescendant');
     }
@@ -39,7 +43,7 @@ function Combobox(input, list, { onSelect, emptyText = 'لا نتائج' } = {})
     if (!shown.length) {
       const li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = emptyText;
+      li.textContent = typeof emptyText === 'function' ? emptyText() : emptyText;
       frag.append(li);
     }
     list.replaceChildren(frag);

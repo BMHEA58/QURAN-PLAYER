@@ -9,19 +9,20 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{background:var(--ink);color:var(--text);font:400 1rem/1.6 var(--ui)}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ico{width:1.3rem;height:1.3rem;fill:currentColor;flex:none}
 
 /* التخطيط الأساسي (الهاتف): شريط علوي + نص متحرك + مشغل سفلي */
-.app{display:flex;flex-direction:column;height:100dvh}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 
 /* الشريط العلوي */
-.topbar{flex:none;background:linear-gradient(180deg,var(--lift),var(--deep));border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.4);
+.topbar{position:relative;z-index:30;flex:none;background:linear-gradient(180deg,var(--lift),var(--deep));border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.4);
   padding:env(safe-area-inset-top) calc(.9rem + env(safe-area-inset-right)) .6rem calc(.9rem + env(safe-area-inset-left))}
-.titlebar{display:flex;align-items:center;gap:.65rem;min-height:3.4rem}
+.titlebar{position:relative;display:flex;align-items:center;gap:.65rem;min-height:3.4rem}
 .logo{flex:none;width:2.5rem;height:2.5rem;border-radius:.6rem;object-fit:cover}
 .brand{margin:0;flex:1;min-width:0;font:700 1.1rem/1.3 var(--ui);color:var(--gold)}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;padding-top:.5rem;border-top:1px solid var(--line)}
@@ -39,8 +40,8 @@ button,select,input{font:inherit;color:inherit}
 .surah-head{text-align:center;padding:.8rem 1rem;margin-bottom:1rem;border-block:1px solid var(--line)}
 .surah-head h2{margin:0;font:400 2rem/1.6 var(--quran);color:var(--gold)}
 .surah-info{margin:0;color:var(--mute);font-size:.9rem}
-.basmala{text-align:center;font:400 1.6rem/2 var(--quran);margin:1rem 0;padding:0 .6rem;border-radius:.6rem;transition:background-color .25s}
-.ayahs{font:400 1.75rem/2.3 var(--quran);text-align:center}
+.basmala{direction:rtl;text-align:center;font:400 calc(1.6rem*var(--ayah-scale,1))/2 var(--quran);margin:1rem 0;padding:0 .6rem;border-radius:.6rem;transition:background-color .25s}
+.ayahs{font:400 calc(1.75rem*var(--ayah-scale,1))/2.3 var(--quran);text-align:center;direction:rtl}
 .ayah{margin:0 0 .5rem;padding:.3rem .7rem;border-radius:.6rem;transition:background-color .25s}
 .ayah.active,.basmala.active{background:rgba(212,175,55,.16);box-shadow:inset 0 0 0 1px var(--line)}
 .ayah-no{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-inline:.45rem;
@@ -91,8 +92,9 @@ select:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
 .app .trans:empty{display:none!important}
 .note .btn{margin-top:.7rem}
 .install{flex:none;min-height:2.2rem;padding:0 .75rem;font-size:.82rem;border-color:var(--gold);color:var(--gold)}
-.install .wide{display:none}
-@media (min-width:480px){.install .wide{display:inline}}
+.install .mid,.install .wide{display:none;margin-inline-start:.3em}
+@media (min-width:420px){.install .mid{display:inline}}
+@media (min-width:560px){.install .wide{display:inline}}
 .combo{position:relative;min-width:0}
 .combo input{width:100%;min-height:2.5rem;border:1px solid var(--line);border-radius:.6rem;background:var(--ink);padding:0 .7rem}
 .combo input::placeholder{color:var(--mute)}
@@ -118,13 +120,32 @@ select:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
       url("https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/warsh/font/warsh.10.ttf") format("truetype")}
 body[data-riwaya="warsh"] .ayahs{font-family:"KFGQPC Warsh",var(--quran)}
 #searchInput{width:100%;min-height:2.5rem;border:1px solid var(--line);border-radius:.6rem;background:var(--ink);padding:0 .7rem}
-.sr-list{max-height:46dvh;overflow-y:auto;margin-top:.5rem;border:1px solid var(--line);border-radius:.6rem}
+#searchDialog{margin-block:.75rem auto;max-height:calc(100dvh - 1.5rem)}
+.sr-list{max-height:min(34dvh,16rem);overflow-y:auto;margin-top:.5rem;border:1px solid var(--line);border-radius:.6rem}
 .sr-list:empty{display:none}
 .sr-item{display:block;width:100%;padding:.6rem .8rem;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:start;font:inherit;cursor:pointer}
 .sr-item:hover,.sr-item:focus-visible{background:var(--lift)}
 .sr-item b{color:var(--gold);font-size:.88rem}
 .sr-item .q{font:400 1.2rem/1.9 var(--quran)}
 mark{background:rgba(212,175,55,.35);color:inherit;border-radius:.2rem;padding:0 .1rem}
+/* قائمة اللغات، ولوحة حجم الخط، ورابط المجتمع */
+.menu{position:absolute;z-index:40;top:calc(100% - .3rem);inset-inline-end:0;min-width:10rem;padding:.3rem;background:var(--deep);border:1px solid var(--gold);border-radius:.6rem;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.menu button{display:flex;align-items:center;gap:.4rem;width:100%;padding:.55rem .7rem;border:0;border-radius:.4rem;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.menu button::before{content:"";display:inline-block;width:1em}
+.menu button:hover,.menu button:focus-visible{background:var(--lift)}
+.menu button[aria-checked="true"]{color:var(--gold)}
+.menu button[aria-checked="true"]::before{content:"\2713"}
+.reader-tools{position:sticky;top:.4rem;z-index:6;height:0}
+.reader-tools>.icon-btn{position:absolute;inset-inline-start:.2rem;top:0;width:2.4rem;height:2.4rem;background:var(--deep);border:1px solid var(--line);font-weight:700;font-size:.95rem}
+.font-panel{position:absolute;inset-inline-start:.2rem;top:2.9rem;width:min(18rem,calc(100% - .4rem));padding:.8rem;background:var(--deep);border:1px solid var(--gold);border-radius:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.font-panel label{display:block;margin-bottom:.4rem;font-weight:700;color:var(--gold)}
+.font-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.4rem}
+.font-row input[type="range"]{flex:1;min-width:0;accent-color:var(--gold)}
+.community{margin:2rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:.9rem}
+.community p{margin:0 0 .6rem}
+.community .btn{text-decoration:none;border-color:var(--gold);color:var(--gold)}
+.sr-item .q{direction:rtl;text-align:right}
+html:not([lang="ar"]) .surah-head h2{font-family:var(--ui);font-size:1.7rem}
 
 /* مؤشر التحميل حول زر التشغيل */
 .play{position:relative}
@@ -148,5 +169,5 @@ mark{background:rgba(212,175,55,.35);color:inherit;border-radius:.2rem;padding:0
   #savedBtn{position:absolute;top:0;inset-inline-end:0}
   .avatar{width:11rem;height:11rem;font-size:5rem}
   .now-surah{font-size:1.4rem}
-  .ayahs{font-size:2rem}
+  .ayahs{font-size:calc(2rem*var(--ayah-scale,1))}
 }

@@ -169,7 +169,10 @@ const I18n = (() => {
     'درس صوتي': 'Audio lesson',
     'حلقة صوتية': 'Audio episode',
     'تلاوة': 'Recitation',
-    'محتوى صوتي': 'Audio content'
+    'محتوى صوتي': 'Audio content',
+    'إيقاف': 'Stop',
+    'الرجوع 10 ثوانٍ': 'Back 10 seconds',
+    'التقديم 10 ثوانٍ': 'Forward 10 seconds'
   };
 
   const FR = {
@@ -329,7 +332,10 @@ const I18n = (() => {
     'درس صوتي': 'Cours audio',
     'حلقة صوتية': 'Épisode audio',
     'تلاوة': 'Récitation',
-    'محتوى صوتي': 'Contenu audio'
+    'محتوى صوتي': 'Contenu audio',
+    'إيقاف': 'Arrêter',
+    'الرجوع 10 ثوانٍ': 'Reculer de 10 secondes',
+    'التقديم 10 ثوانٍ': 'Avancer de 10 secondes'
   };
 
   const DICT = { en: EN, fr: FR };

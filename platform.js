@@ -34,15 +34,57 @@
     node.textContent = message;
     target.append(node);
   }
+  let playToken = 0;
+  const quranAudio = () => window.QuranPlayerAudio;
+  const fmt = value => {
+    if (!Number.isFinite(value) || value < 0) return '0:00';
+    const seconds = Math.floor(value), hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60);
+    const rest = String(seconds % 60).padStart(2, '0');
+    return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + rest : minutes + ':' + rest;
+  };
+  function updateTransport() {
+    const active = !audio.paused, duration = audio.duration, seek = $('platformSeekBar');
+    $('platformPlayIcon').setAttribute('href', active ? '#i-pause' : '#i-play');
+    $('platformPlayBtn').setAttribute('aria-label', active ? t('إيقاف مؤقت') : t('تشغيل'));
+    $('platformPlayBtn').setAttribute('title', active ? t('إيقاف مؤقت') : t('تشغيل'));
+    seek.disabled = !Number.isFinite(duration) || duration <= 0;
+    if (!seek.matches(':active') && Number.isFinite(duration) && duration > 0) seek.value = String(Math.round(audio.currentTime / duration * 1000));
+    $('platformTCur').textContent = fmt(audio.currentTime);
+    $('platformTDur').textContent = Number.isFinite(duration) ? fmt(duration) : (audio.src ? 'LIVE' : '0:00');
+  }
+  function stop() {
+    playToken++;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    $('platformSeekBar').value = '0';
+    $('platformSeekBar').disabled = true;
+    $('platformTCur').textContent = '0:00';
+    $('platformTDur').textContent = '0:00';
+    $('mediaTitle').textContent = t('لم يتم اختيار مقطع صوتي');
+    $('mediaDescription').textContent = t('اختر محطة أو درساً أو حلقة أو تلاوة');
+    updateTransport();
+    status('');
+  }
   function play(url, title, subtitle) {
     const src = safeUrl(url);
     if (!src) { status(t('تعذر تشغيل هذا المقطع. اختر عنصراً آخر.')); return; }
+    quranAudio()?.pause();
+    const token = ++playToken;
     audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
     audio.src = src;
     $('mediaTitle').textContent = title;
     $('mediaDescription').textContent = subtitle || t('المصدر: MP3Quran');
+    $('platformSeekBar').value = '0';
+    $('platformTCur').textContent = '0:00';
+    $('platformTDur').textContent = '0:00';
     audio.load();
-    audio.play().then(() => status('')).catch(() => status(t('البث غير متاح أو لا يدعم المتصفح هذا النوع من الصوت.')));
+    updateTransport();
+    audio.play().then(() => { if (token === playToken) status(''); }).catch(error => {
+      if (token === playToken && error.name !== 'AbortError') status(t('البث غير متاح أو لا يدعم المتصفح هذا النوع من الصوت.'));
+    });
   }
   function makeCard(title, description, buttonLabel, action) {
     const article = document.createElement('article');
@@ -195,6 +237,8 @@
   function showView(view) {
     state.view = view;
     const quran = view === 'quran';
+    if (quran) stop();
+    else quranAudio()?.pause();
     $('reader').hidden = !quran;
     document.querySelector('.player').hidden = !quran;
     $('platformView').hidden = quran;
@@ -226,12 +270,27 @@
     state.loaded.add(view);
   }));
   $('librarySearch').addEventListener('input', renderLibrary);
-  audio.addEventListener('error', () => { if (audio.src) status(t('البث غير متاح أو لا يدعم المتصفح هذا النوع من الصوت.')); });
-  audio.addEventListener('playing', () => status(''));
+  $('platformPlayBtn').addEventListener('click', () => {
+    if (!audio.src) { status(t('اختر محطة أو درساً أو حلقة أو تلاوة')); return; }
+    if (audio.paused) {
+      quranAudio()?.pause();
+      audio.play().catch(error => { if (error.name !== 'AbortError') status(t('البث غير متاح أو لا يدعم المتصفح هذا النوع من الصوت.')); });
+    } else audio.pause();
+  });
+  $('platformStopBtn').addEventListener('click', stop);
+  $('platformBackBtn').addEventListener('click', () => { if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  $('platformForwardBtn').addEventListener('click', () => { if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
+  $('platformSeekBar').addEventListener('input', event => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(event.target.value) / 1000 * audio.duration; });
+  ['play','pause','playing','loadedmetadata','durationchange','timeupdate','seeked','ended'].forEach(name => audio.addEventListener(name, () => {
+    updateTransport();
+    if (name === 'playing') status('');
+  }));
+  audio.addEventListener('error', () => { if (audio.getAttribute('src')) status(t('البث غير متاح أو لا يدعم المتصفح هذا النوع من الصوت.')); });
+  updateTransport();
   I18n.onChange(() => {
     I18n.applyStatic($('platformView'));
     state.loaded.clear();
     if (state.view !== 'quran') showView(state.view);
   });
-  window.QuranPlatform = { showView };
+  window.QuranPlatform = { showView, stop };
 })();

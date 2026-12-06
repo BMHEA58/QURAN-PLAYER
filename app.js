@@ -1,7 +1,7 @@
 'use strict';
 /* مشغل القرآن الكريم — المرحلة 2: القرّاء والتشغيل */
 
-const APP_VERSION = 'V2.0.0'; // رقم إصدار التطبيق.
+const APP_VERSION = 'V2.0.1'; // رقم إصدار التطبيق.
 const API = 'https://www.mp3quran.net/api/v3';
 const CACHE_TTL = 7 * 864e5; // أسبوع: قوائم القرّاء والسور تُجلب مرة واحدة فقط لتوفير البيانات
 const $ = id => document.getElementById(id);
@@ -25,6 +25,7 @@ const el = {
 };
 const audio = new Audio();
 audio.preload = 'none';
+window.QuranPlayerAudio = audio;
 const state = { reciters: [], suwar: new Map(), reciter: null, avail: new Set(), surah: null };
 const reciterBox = Combobox(el.reciter, el.reciterList, {
   onSelect: v => changeReciter(+v), emptyText: () => _('لا يوجد قارئ بهذا الاسم')
@@ -213,6 +214,7 @@ function setLoading(on) {
 }
 
 function startPlayback() {
+  window.QuranPlatform?.stop();
   audio.preload = 'auto'; // بعد طلب المستخدم للتشغيل: نسمح بالتخزين المسبق الكامل
   audio.play().catch(onPlayError);
 }

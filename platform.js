@@ -163,7 +163,8 @@
     const box = $('librarySurahs');
     empty(box, t('جارٍ تحميل السور المتاحة…'));
     try {
-      const data = list(await get('/recitations/' + encodeURIComponent(code) + '/surahs?all=true&locale=' + encodeURIComponent(I18n.lang)));
+      const encodedCode = String(code).split('/').map(encodeURIComponent).join('/');
+      const data = list(await get('/recitations/' + encodedCode + '/surahs?all=true&locale=' + encodeURIComponent(I18n.lang)));
       box.replaceChildren();
       if (!data.length) return empty(box, t('لا توجد عناصر متاحة حالياً.'));
       data.forEach((item, index) => {

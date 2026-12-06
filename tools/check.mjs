@@ -1,5 +1,5 @@
-// فحص سريع للمشروع قبل النشر: node tools/check.mjs [مجلد]
-// يعمل بلا أي اعتماديات، ويُستخدم أيضاً داخل GitHub Actions.
+// فحص جودة المشروع قبل النشر: node tools/check.mjs [مجلد]
+// يعمل بلا اعتماديات خارجية ويُستخدم محلياً وفي GitHub Actions.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -10,75 +10,121 @@ const errors = [];
 const warnings = [];
 const p = f => join(root, f);
 const read = f => readFileSync(p(f), 'utf8');
-const LOCAL = path => !/^(https?:|mailto:|data:|#)/.test(path);
+const local = value => !/^(https?:|mailto:|data:|#)/.test(value);
+const fail = message => errors.push(message);
+const warn = message => warnings.push(message);
 
-// 1) صياغة ملفات JavaScript
-for (const f of readdirSync(root).filter(f => f.endsWith('.js'))) {
-  try { execFileSync(process.execPath, ['--check', p(f)], { stdio: 'pipe' }); }
-  catch (e) { errors.push(`خطأ صياغة في ${f}: ${String(e.stderr).split('\n').find(Boolean)}`); }
+// 1) فحص الصياغة لجميع ملفات JavaScript في جذر المشروع.
+for (const file of readdirSync(root).filter(file => file.endsWith('.js'))) {
+  try {
+    execFileSync(process.execPath, ['--check', p(file)], { stdio: 'pipe' });
+  } catch (error) {
+    fail('خطأ صياغة في ' + file + ': ' + String(error.stderr).split('\n').find(Boolean));
+  }
 }
 
-// 2) manifest.json وأيقوناته
+// 2) manifest.json وجميع الأيقونات المعلنة.
 let manifest = {};
-try { manifest = JSON.parse(read('manifest.json')); } catch (e) { errors.push('manifest.json غير صالح: ' + e.message); }
-for (const i of manifest.icons || []) if (!existsSync(p(i.src))) errors.push(`أيقونة مفقودة: ${i.src}`);
-
-// 3) ملفات الـ Service Worker المحفوظة مسبقاً
-const sw = read('sw.js');
-const shell = (sw.match(/SHELL_FILES = \[([\s\S]*?)\]/)?.[1].match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-if (!shell.length) errors.push('تعذّر قراءة SHELL_FILES من sw.js');
-for (const f of shell) if (f !== './' && !existsSync(p(f))) errors.push(`ملف في SHELL_FILES غير موجود: ${f}`);
-
-// 4) كل ملف محلي تستدعيه الصفحة موجود ومحفوظ مسبقاً للعمل دون إنترنت
-const html = read('index.html');
-for (const m of html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"/g)) {
-  const path = m[1];
-  if (!LOCAL(path)) continue;
-  if (!existsSync(p(path))) errors.push(`index.html يستدعي ملفاً غير موجود: ${path}`);
-  else if (!shell.includes(path) && !/manifest|icons\//.test(path)) errors.push(`${path} غير مدرج في SHELL_FILES (لن يعمل دون إنترنت)`);
+try { manifest = JSON.parse(read('manifest.json')); }
+catch (error) { fail('manifest.json غير صالح: ' + error.message); }
+for (const icon of manifest.icons || []) {
+  if (!existsSync(p(icon.src))) fail('أيقونة مفقودة: ' + icon.src);
 }
 
-// 5) security.txt
+// 3) ملفات Service Worker: التحقق من وجود كل أصل محفوظ مسبقاً.
+const sw = read('sw.js');
+const shellMatch = sw.match(/SHELL_FILES = \[([\s\S]*?)\]/);
+const shell = (shellMatch?.[1].match(/'([^']+)'/g) || []).map(value => value.slice(1, -1));
+if (!shell.length) fail('تعذّر قراءة SHELL_FILES من sw.js');
+for (const file of shell) {
+  if (file !== './' && !existsSync(p(file))) fail('ملف في SHELL_FILES غير موجود: ' + file);
+}
+
+// 4) الملفات المحلية التي تستدعيها الصفحة، وأيقونات PWA في التخزين المؤقت.
+const html = read('index.html');
+for (const match of html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"/g)) {
+  const asset = match[1];
+  if (!local(asset)) continue;
+  if (!existsSync(p(asset))) fail('index.html يستدعي ملفاً غير موجود: ' + asset);
+  if (asset.startsWith('icons/') && !shell.includes(asset)) fail('أيقونة الصفحة غير محفوظة للعمل دون إنترنت: ' + asset);
+}
+for (const icon of manifest.icons || []) {
+  if (!shell.includes(icon.src)) fail('أيقونة manifest غير محفوظة للعمل دون إنترنت: ' + icon.src);
+}
+
+// 5) التحقق من security.txt.
 const secPath = '.well-known/security.txt';
-if (!existsSync(p(secPath))) errors.push('ملف .well-known/security.txt مفقود');
+if (!existsSync(p(secPath))) fail('ملف .well-known/security.txt مفقود');
 else {
   const sec = read(secPath);
-  if (!/^Contact:/m.test(sec)) errors.push('security.txt بلا حقل Contact');
-  const exp = sec.match(/^Expires:\s*(.+)$/m);
-  if (!exp || !(new Date(exp[1]) > new Date())) errors.push('حقل Expires في security.txt مفقود أو منتهٍ');
-  if (/YOUR-USERNAME/.test(sec)) warnings.push('security.txt ما زال يحتوي YOUR-USERNAME: استبدله باسم حسابك على GitHub');
+  if (!/^Contact:/m.test(sec)) fail('security.txt بلا حقل Contact');
+  const expiry = sec.match(/^Expires:\s*(.+)$/m);
+  if (!expiry || !(new Date(expiry[1]) > new Date())) fail('حقل Expires في security.txt مفقود أو منتهٍ');
+  if (/YOUR-USERNAME/.test(sec)) warn('security.txt ما زال يحتوي YOUR-USERNAME: استبدله باسم حسابك على GitHub');
 }
 
-// 6) رقم إصدار واحد في المواضع الثلاثة (sw.js وapp.js وmeta في index.html)
-const vSw = sw.match(/const VERSION = '([^']+)'/)?.[1];
-const vApp = read('app.js').match(/const APP_VERSION = '([^']+)'/)?.[1];
-const vHtml = html.match(/name="app-version" content="([^"]+)"/)?.[1];
-if (!vSw || vSw !== vApp || vSw !== vHtml) errors.push(`أرقام الإصدار غير متطابقة: sw.js=${vSw} app.js=${vApp} index.html=${vHtml}`);
-
-// 7) اكتمال الترجمات: كل نص عربي يمر عبر _() أو data-i18n له ترجمة إنجليزية وفرنسية بنفس المتغيّرات
-const I18n = vm.runInNewContext(read('i18n.js') + '\n;I18n', {});
+// 6) رقم إصدار واحد في Service Worker والتطبيق وHTML.
 const appSrc = read('app.js');
-const keys = new Set();
-for (const m of appSrc.matchAll(/(?<![\w$])_\('((?:[^'\\\n]|\\.)*)'/g)) keys.add(m[1]);
-for (const m of html.matchAll(/<[^>]*\bdata-i18n(?=[\s>])[^>]*>([^<]*)</g)) if (m[1].trim()) keys.add(m[1].trim());
-for (const tag of html.match(/<[^>]*data-i18n-attr="[^"]*"[^>]*>/g) || []) {
-  for (const a of tag.match(/data-i18n-attr="([^"]+)"/)[1].split(',')) {
-    const v = tag.match(new RegExp(`\\s${a.trim()}="([^"]*)"`));
-    if (v) keys.add(v[1]);
-  }
+const versionSw = sw.match(/const VERSION = '([^']+)'/)?.[1];
+const versionApp = appSrc.match(/const APP_VERSION = '([^']+)'/)?.[1];
+const versionHtml = html.match(/name="app-version" content="([^"]+)"/)?.[1];
+if (!versionSw || versionSw !== versionApp || versionSw !== versionHtml) {
+  fail('أرقام الإصدار غير متطابقة: sw.js=' + versionSw + ' app.js=' + versionApp + ' index.html=' + versionHtml);
 }
-const vars = s => (s.match(/\{\w+\}/g) || []).sort().join();
-for (const lang of ['en', 'fr']) {
-  const d = I18n.DICT[lang];
-  for (const k of keys) {
-    if (!d[k]) errors.push(`ترجمة ${lang} ناقصة: ${k.slice(0, 50)}`);
-    else if (vars(k) !== vars(d[k])) errors.push(`متغيرات الترجمة ${lang} لا تطابق الأصل: ${k.slice(0, 50)}`);
-  }
-  for (const k of Object.keys(d)) if (!keys.has(k)) warnings.push(`مفتاح ترجمة غير مستخدم (${lang}): ${k.slice(0, 40)}`);
-}
-if (!/const COMMUNITY_URL = 'https:\/\/chat\.whatsapp\.com\//.test(appSrc)) warnings.push('رابط مجتمع واتساب غير مضاف بعد (COMMUNITY_URL في أول app.js)');
+if (versionSw !== 'v1.0.6') fail('الإصدار المتوقع لهذا الإصدار هو v1.0.6 وليس ' + versionSw);
 
-warnings.forEach(w => console.log(`::warning::${w}`));
-errors.forEach(e => console.log(`::error::${e}`));
-console.log(errors.length ? `فشل الفحص: ${errors.length} خطأ` : `نجح الفحص (${root})`);
+// 7) فحوص إمكانية الوصول الأساسية.
+const viewport = html.match(/<meta\s+name="viewport"\s+content="([^"]+)"/i)?.[1] || '';
+if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*[01](?:\D|$)/i.test(viewport)) fail('إعداد viewport يمنع تكبير الصفحة');
+if (/gesture(?:start|change|end)[\s\S]{0,180}preventDefault|preventDefault[\s\S]{0,180}gesture(?:start|change|end)/i.test(appSrc)) {
+  fail('يوجد معالج يمنع تكبير الصفحة بالإيماءات');
+}
+for (const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+  const attributes = match[1];
+  const body = match[2].replace(/<svg[\s\S]*?<\/svg>/gi, '').replace(/<[^>]+>/g, '').trim();
+  if (!/\baria-label\s*=/.test(attributes) && !body) fail('زر بلا اسم متاح لقارئات الشاشة: ' + attributes.slice(0, 90));
+}
+for (const match of html.matchAll(/<(?:input|select|textarea)\b([^>]*)>/gi)) {
+  const attributes = match[1];
+  if (/\btype="hidden"/i.test(attributes)) continue;
+  const id = attributes.match(/\bid="([^"]+)"/i)?.[1];
+  const hasAriaName = /\baria-label\s*=|\baria-labelledby\s*=/.test(attributes);
+  const hasForLabel = id && html.includes('for="' + id + '"');
+  const wrappedInLabel = /<label[^>]*>\s*<input[^>]*>/.test(html);
+  if (!hasAriaName && !hasForLabel && !wrappedInLabel) fail('حقل إدخال بلا تسمية واضحة: ' + attributes.slice(0, 100));
+}
+if (!/aria-live="polite"/.test(html)) warn('يُفضّل توفير منطقة aria-live لإعلان الحالات الديناميكية');
+
+// 8) اكتمال الترجمات: النصوص المستخدمة لها مقابل إنجليزي وفرنسي.
+const I18n = vm.runInNewContext(read('i18n.js') + '\n;I18n', {});
+const keys = new Set();
+for (const match of appSrc.matchAll(/(?<![\w$])_\(\'((?:[^\'\\\n]|\\.)*)\'/g)) keys.add(match[1]);
+for (const match of html.matchAll(/<[^>]*\bdata-i18n(?=[\s>])[^>]*>([^<]*)</g)) {
+  if (match[1].trim()) keys.add(match[1].trim());
+}
+for (const tag of html.match(/<[^>]*data-i18n-attr="[^"]*"[^>]*>/g) || []) {
+  const attrs = tag.match(/data-i18n-attr="([^"]+)"/)[1].split(',');
+  for (const attr of attrs) {
+    const value = tag.match(new RegExp('\\s' + attr.trim() + '="([^"]*)"'));
+    if (value) keys.add(value[1]);
+  }
+}
+const variables = value => (value.match(/\{\w+\}/g) || []).sort().join();
+for (const language of ['en', 'fr']) {
+  const dictionary = I18n.DICT[language];
+  for (const key of keys) {
+    if (!dictionary[key]) fail('ترجمة ' + language + ' ناقصة: ' + key.slice(0, 50));
+    else if (variables(key) !== variables(dictionary[key])) fail('متغيرات الترجمة ' + language + ' لا تطابق الأصل: ' + key.slice(0, 50));
+  }
+  for (const key of Object.keys(dictionary)) {
+    if (!keys.has(key)) warn('مفتاح ترجمة غير مستخدم (' + language + '): ' + key.slice(0, 40));
+  }
+}
+
+if (!/const COMMUNITY_URL = 'https:\/\/chat\.whatsapp\.com\//.test(appSrc)) {
+  warn('رابط مجتمع واتساب غير مضاف بعد (COMMUNITY_URL في أول app.js)');
+}
+warnings.forEach(message => console.log('::warning::' + message));
+errors.forEach(message => console.log('::error::' + message));
+console.log(errors.length ? 'فشل الفحص: ' + errors.length + ' خطأ' : 'نجح الفحص (' + root + ')');
 process.exit(errors.length ? 1 : 0);

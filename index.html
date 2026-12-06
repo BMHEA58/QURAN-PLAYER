@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1530">
-<meta name="app-version" content="V2.0.1">
+<meta name="app-version" content="V2.1.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مشغل القرآن">
@@ -56,7 +56,26 @@
       <button id="langBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="اللغة" title="اللغة" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></button>
       <div id="langMenu" class="menu" role="menu" hidden></div>
     </div>
-    <div class="tools">
+
+  </header>
+
+  <nav class="platform-nav" aria-label="أقسام المنصة" data-i18n-attr="aria-label">
+<button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button>
+<button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button>
+<button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button>
+<button class="platform-tab" data-view="library" type="button" data-i18n>المكتبة الصوتية</button>
+</nav>
+<section id="platformView" class="platform-view" hidden>
+<header class="platform-heading"><div><p class="platform-kicker" data-i18n>منصة صوتية إسلامية</p><h2 id="platformHeading" data-i18n>استمع وتعلّم</h2><p class="platform-intro" data-i18n>مصادر صوتية في واجهة موحّدة</p></div><span id="platformStatus" class="platform-status" role="status" aria-live="polite"></span></header>
+<section class="platform-panel" data-platform-panel="live" hidden><div class="platform-section-head"><h3 data-i18n>محطات البث المباشر</h3><button class="btn small" data-reload="live" type="button" data-i18n>تحديث</button></div><div id="liveGrid" class="media-grid" aria-live="polite"></div></section>
+<section class="platform-panel" data-platform-panel="lessons" hidden><div class="platform-section-head"><h3 data-i18n>الدروس والتفاسير</h3><button class="btn small" data-reload="lessons" type="button" data-i18n>تحديث</button></div><div id="lessonsGrid" class="media-grid" aria-live="polite"></div><div id="lessonItems" class="media-items" aria-live="polite"></div></section>
+
+<section class="platform-panel" data-platform-panel="library" hidden><div class="platform-section-head"><h3 data-i18n>المكتبة الصوتية</h3><button class="btn small" data-reload="library" type="button" data-i18n>تحديث</button></div><input id="librarySearch" type="search" placeholder="ابحث عن قارئ أو رواية…" aria-label="البحث في المكتبة الصوتية" data-i18n-attr="placeholder,aria-label"><div id="libraryGrid" class="media-grid" aria-live="polite"></div><div id="librarySurahs" class="media-items" aria-live="polite"></div></section>
+
+</section>
+
+<main class="reader" id="reader" tabindex="-1">
+<div class="quran-toolbar">    <div class="tools quran-tools">
       <div class="combo">
         <input id="reciterInput" type="text" role="combobox" aria-label="القارئ" data-i18n-attr="aria-label" aria-expanded="false" aria-controls="reciterList"
                aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
@@ -70,46 +89,15 @@
       </button>
       <label class="toggle">
         <input type="checkbox" id="translationToggle">
-        <span data-i18n>الترجمة الإنجليزية</span>
+        <span data-i18n>إظهار الترجمة</span>
       </label>
+      <select id="translationLanguage" aria-label="لغة الترجمة" data-i18n-attr="aria-label"><option value="en" data-i18n>الإنجليزية</option><option value="fr" data-i18n>الفرنسية</option></select>
       <select id="riwayaSelect" aria-label="رواية النص" data-i18n-attr="aria-label">
         <option value="auto" data-i18n>رواية النص: تلقائي</option>
         <option value="hafs" data-i18n>حفص عن عاصم</option>
         <option value="warsh" data-i18n>ورش عن نافع</option>
       </select>
-    </div>
-  </header>
-
-  <nav class="platform-nav" aria-label="أقسام المنصة" data-i18n-attr="aria-label">
-<button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button>
-<button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button>
-<button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button>
-<button class="platform-tab" data-view="episodes" type="button" data-i18n>الحلقات</button>
-<button class="platform-tab" data-view="library" type="button" data-i18n>المكتبة الصوتية</button>
-</nav>
-<section id="platformView" class="platform-view" hidden>
-<header class="platform-heading"><div><p class="platform-kicker" data-i18n>منصة صوتية إسلامية</p><h2 id="platformHeading" data-i18n>استمع وتعلّم</h2><p class="platform-intro" data-i18n>مصادر صوتية في واجهة موحّدة</p></div><span id="platformStatus" class="platform-status" role="status" aria-live="polite"></span></header>
-<section class="platform-panel" data-platform-panel="live" hidden><div class="platform-section-head"><h3 data-i18n>محطات البث المباشر</h3><button class="btn small" data-reload="live" type="button" data-i18n>تحديث</button></div><div id="liveGrid" class="media-grid" aria-live="polite"></div></section>
-<section class="platform-panel" data-platform-panel="lessons" hidden><div class="platform-section-head"><h3 data-i18n>الدروس والتفاسير</h3><button class="btn small" data-reload="lessons" type="button" data-i18n>تحديث</button></div><div id="lessonsGrid" class="media-grid" aria-live="polite"></div><div id="lessonItems" class="media-items" aria-live="polite"></div></section>
-<section class="platform-panel" data-platform-panel="episodes" hidden><div class="platform-section-head"><h3 data-i18n>الحلقات الصوتية</h3><button class="btn small" data-reload="episodes" type="button" data-i18n>تحديث</button></div><div id="episodesGrid" class="media-grid" aria-live="polite"></div><div id="episodeItems" class="media-items" aria-live="polite"></div></section>
-<section class="platform-panel" data-platform-panel="library" hidden><div class="platform-section-head"><h3 data-i18n>المكتبة الصوتية</h3><button class="btn small" data-reload="library" type="button" data-i18n>تحديث</button></div><input id="librarySearch" type="search" placeholder="ابحث عن قارئ أو رواية…" aria-label="البحث في المكتبة الصوتية" data-i18n-attr="placeholder,aria-label"><div id="libraryGrid" class="media-grid" aria-live="polite"></div><div id="librarySurahs" class="media-items" aria-live="polite"></div></section>
-<section class="platform-player" aria-label="مشغل المنصة الصوتية" data-i18n-attr="aria-label">
-  <div class="now platform-now"><div class="avatar platform-avatar" aria-hidden="true"><span>♪</span></div><div class="meta">
-    <div class="now-surah" id="mediaTitle" data-i18n>لم يتم اختيار مقطع صوتي</div>
-    <div class="now-reciter" id="mediaDescription" data-i18n>اختر محطة أو درساً أو حلقة أو تلاوة</div>
-  </div></div>
-  <div class="seek platform-seek"><span id="platformTCur">0:00</span><input id="platformSeekBar" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل" data-i18n-attr="aria-label" disabled><span id="platformTDur">0:00</span></div>
-  <div class="controls platform-controls">
-    <button id="platformBackBtn" class="icon-btn platform-skip" type="button" aria-label="الرجوع 10 ثوانٍ" title="الرجوع 10 ثوانٍ" data-i18n-attr="aria-label,title">−10</button>
-    <button id="platformPlayBtn" class="icon-btn play" type="button" aria-label="تشغيل" title="تشغيل" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use id="platformPlayIcon" href="#i-play"/></svg></button>
-    <button id="platformStopBtn" class="icon-btn" type="button" aria-label="إيقاف" title="إيقاف" data-i18n-attr="aria-label,title"><span aria-hidden="true">■</span></button>
-    <button id="platformForwardBtn" class="icon-btn platform-skip" type="button" aria-label="التقديم 10 ثوانٍ" title="التقديم 10 ثوانٍ" data-i18n-attr="aria-label,title">+10</button>
-  </div>
-  <audio id="platformAudio" class="platform-audio-engine" preload="none" aria-hidden="true" tabindex="-1" hidden></audio>
-</section>
-</section>
-
-<main class="reader" id="reader" tabindex="-1">
+    </div></div>
     <div class="reader-tools">
       <button id="fontBtn" class="icon-btn" type="button" aria-expanded="false" aria-controls="fontPanel" aria-label="حجم خط القرآن" title="حجم خط القرآن" data-i18n-attr="aria-label,title"><span aria-hidden="true">Aa</span></button>
       <div id="fontPanel" class="font-panel" hidden>
@@ -169,6 +157,20 @@
     </div>
   </aside>
 
+<section id="platformPlayer" class="platform-player" aria-label="مشغل المنصة الصوتية" data-i18n-attr="aria-label">
+  <div class="now platform-now"><div class="avatar platform-avatar" aria-hidden="true"><span>♪</span></div><div class="meta">
+    <div class="now-surah" id="mediaTitle" data-i18n>لم يتم اختيار مقطع صوتي</div>
+    <div class="now-reciter" id="mediaDescription" data-i18n>اختر محطة أو درساً أو حلقة أو تلاوة</div>
+  </div></div>
+  <div class="seek platform-seek"><span id="platformTCur">0:00</span><input id="platformSeekBar" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل" data-i18n-attr="aria-label" disabled><span id="platformTDur">0:00</span></div>
+  <div class="controls platform-controls">
+    <button id="platformBackBtn" class="icon-btn platform-skip" type="button" aria-label="الرجوع 10 ثوانٍ" title="الرجوع 10 ثوانٍ" data-i18n-attr="aria-label,title">−10</button>
+    <button id="platformPlayBtn" class="icon-btn play" type="button" aria-label="تشغيل" title="تشغيل" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use id="platformPlayIcon" href="#i-play"/></svg></button>
+    <button id="platformStopBtn" class="icon-btn" type="button" aria-label="إيقاف" title="إيقاف" data-i18n-attr="aria-label,title"><span aria-hidden="true">■</span></button>
+    <button id="platformForwardBtn" class="icon-btn platform-skip" type="button" aria-label="التقديم 10 ثوانٍ" title="التقديم 10 ثوانٍ" data-i18n-attr="aria-label,title">+10</button>
+  </div>
+  <audio id="platformAudio" class="platform-audio-engine" preload="none" aria-hidden="true" tabindex="-1" hidden></audio>
+</section>
 </div>
 
 <dialog id="searchDialog" aria-labelledby="searchTitle">

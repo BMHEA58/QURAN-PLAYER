@@ -61,6 +61,7 @@
     $('platformSeekBar').disabled = true;
     $('platformTCur').textContent = '0:00';
     $('platformTDur').textContent = '0:00';
+    $('platformPlayer').hidden = true;
     $('mediaTitle').textContent = t('لم يتم اختيار مقطع صوتي');
     $('mediaDescription').textContent = t('اختر محطة أو درساً أو حلقة أو تلاوة');
     updateTransport();
@@ -75,6 +76,7 @@
     audio.removeAttribute('src');
     audio.load();
     audio.src = src;
+    $('platformPlayer').hidden = false;
     $('mediaTitle').textContent = title;
     $('mediaDescription').textContent = subtitle || t('المصدر: MP3Quran');
     $('platformSeekBar').value = '0';
@@ -237,10 +239,9 @@
   function showView(view) {
     state.view = view;
     const quran = view === 'quran';
-    if (quran) stop();
-    else quranAudio()?.pause();
+    // تبديل الصفحة لا يوقف الصوت؛ المشغل العام يبقى متاحاً.
     $('reader').hidden = !quran;
-    document.querySelector('.player').hidden = !quran;
+    document.querySelector('.player').hidden = !quran || !!audio.getAttribute('src');
     $('platformView').hidden = quran;
     document.querySelectorAll('.platform-tab').forEach(button => {
       const active = button.dataset.view === view;
@@ -251,12 +252,12 @@
     document.querySelectorAll('[data-platform-panel]').forEach(panel => {
       panel.hidden = panel.dataset.platformPanel !== view;
     });
-    const headings = { live: 'محطات البث المباشر', lessons: 'الدروس والتفاسير', episodes: 'الحلقات الصوتية', library: 'المكتبة الصوتية' };
+    const headings = { live: 'محطات البث المباشر', lessons: 'الدروس والتفاسير', library: 'المكتبة الصوتية' };
     if (!quran) $('platformHeading').textContent = t(headings[view]);
     if (!quran && !state.loaded.has(view)) {
       state.loaded.add(view);
       if (view === 'live') loadRadios();
-      if (view === 'lessons' || view === 'episodes') loadSeries(view);
+      if (view === 'lessons') loadSeries(view);
       if (view === 'library') loadLibrary();
     }
   }

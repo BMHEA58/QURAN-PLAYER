@@ -1,7 +1,7 @@
 'use strict';
 /* مشغل القرآن الكريم — المرحلة 2: القرّاء والتشغيل */
 
-const APP_VERSION = 'V1.0.6-1'; // رقم إصدار التطبيق.
+const APP_VERSION = 'V2.0.0'; // رقم إصدار التطبيق.
 const API = 'https://www.mp3quran.net/api/v3';
 const CACHE_TTL = 7 * 864e5; // أسبوع: قوائم القرّاء والسور تُجلب مرة واحدة فقط لتوفير البيانات
 const $ = id => document.getElementById(id);

@@ -71,7 +71,7 @@ const versionHtml = html.match(/name="app-version" content="([^"]+)"/)?.[1];
 if (!versionSw || versionSw !== versionApp || versionSw !== versionHtml) {
   fail('أرقام الإصدار غير متطابقة: sw.js=' + versionSw + ' app.js=' + versionApp + ' index.html=' + versionHtml);
 }
-if (versionSw !== 'V1.0.6-1') fail('الإصدار المتوقع لهذا الإصدار هو V1.0.6-1 وليس ' + versionSw);
+if (versionSw !== 'V2.0.0') fail('الإصدار المتوقع لهذا الإصدار هو V2.0.0 وليس ' + versionSw);
 
 // 7) فحوص إمكانية الوصول الأساسية.
 const viewport = html.match(/<meta\s+name="viewport"\s+content="([^"]+)"/i)?.[1] || '';

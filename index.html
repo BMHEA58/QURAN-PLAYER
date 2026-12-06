@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="platform.css">
 </head>
 <body>
 
@@ -79,7 +80,23 @@
     </div>
   </header>
 
-  <main class="reader" id="reader" tabindex="-1">
+  <nav class="platform-nav" aria-label="أقسام المنصة" data-i18n-attr="aria-label">
+<button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button>
+<button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button>
+<button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button>
+<button class="platform-tab" data-view="episodes" type="button" data-i18n>الحلقات</button>
+<button class="platform-tab" data-view="library" type="button" data-i18n>المكتبة الصوتية</button>
+</nav>
+<section id="platformView" class="platform-view" hidden>
+<header class="platform-heading"><div><p class="platform-kicker" data-i18n>منصة صوتية إسلامية</p><h2 id="platformHeading" data-i18n>استمع وتعلّم</h2><p class="platform-intro" data-i18n>مصادر صوتية في واجهة موحّدة</p></div><span id="platformStatus" class="platform-status" role="status" aria-live="polite"></span></header>
+<section class="platform-panel" data-platform-panel="live" hidden><div class="platform-section-head"><h3 data-i18n>محطات البث المباشر</h3><button class="btn small" data-reload="live" type="button" data-i18n>تحديث</button></div><div id="liveGrid" class="media-grid" aria-live="polite"></div></section>
+<section class="platform-panel" data-platform-panel="lessons" hidden><div class="platform-section-head"><h3 data-i18n>الدروس والتفاسير</h3><button class="btn small" data-reload="lessons" type="button" data-i18n>تحديث</button></div><div id="lessonsGrid" class="media-grid" aria-live="polite"></div><div id="lessonItems" class="media-items" aria-live="polite"></div></section>
+<section class="platform-panel" data-platform-panel="episodes" hidden><div class="platform-section-head"><h3 data-i18n>الحلقات الصوتية</h3><button class="btn small" data-reload="episodes" type="button" data-i18n>تحديث</button></div><div id="episodesGrid" class="media-grid" aria-live="polite"></div><div id="episodeItems" class="media-items" aria-live="polite"></div></section>
+<section class="platform-panel" data-platform-panel="library" hidden><div class="platform-section-head"><h3 data-i18n>المكتبة الصوتية</h3><button class="btn small" data-reload="library" type="button" data-i18n>تحديث</button></div><input id="librarySearch" type="search" placeholder="ابحث عن قارئ أو رواية…" aria-label="البحث في المكتبة الصوتية" data-i18n-attr="placeholder,aria-label"><div id="libraryGrid" class="media-grid" aria-live="polite"></div><div id="librarySurahs" class="media-items" aria-live="polite"></div></section>
+<section class="platform-player" aria-label="مشغل المنصة الصوتية" data-i18n-attr="aria-label"><div class="platform-player-meta"><strong id="mediaTitle" data-i18n>لم يتم اختيار مقطع صوتي</strong><span id="mediaDescription" data-i18n>اختر محطة أو درساً أو حلقة أو تلاوة</span></div><audio id="platformAudio" controls preload="none"></audio></section>
+</section>
+
+<main class="reader" id="reader" tabindex="-1">
     <div class="reader-tools">
       <button id="fontBtn" class="icon-btn" type="button" aria-expanded="false" aria-controls="fontPanel" aria-label="حجم خط القرآن" title="حجم خط القرآن" data-i18n-attr="aria-label,title"><span aria-hidden="true">Aa</span></button>
       <div id="fontPanel" class="font-panel" hidden>
@@ -194,6 +211,7 @@
 <script src="quran-data.js"></script>
 <script src="search.js"></script>
 <script src="images.js"></script>
+<script src="platform.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

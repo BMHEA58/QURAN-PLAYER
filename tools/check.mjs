@@ -65,13 +65,28 @@ else {
 
 // 6) رقم إصدار واحد في Service Worker والتطبيق وHTML.
 const appSrc = read('app.js');
+const platformSrc = read('platform.js');
+const platformCss = read('platform.css');
 const versionSw = sw.match(/const VERSION = '([^']+)'/)?.[1];
 const versionApp = appSrc.match(/const APP_VERSION = '([^']+)'/)?.[1];
 const versionHtml = html.match(/name="app-version" content="([^"]+)"/)?.[1];
 if (!versionSw || versionSw !== versionApp || versionSw !== versionHtml) {
   fail('أرقام الإصدار غير متطابقة: sw.js=' + versionSw + ' app.js=' + versionApp + ' index.html=' + versionHtml);
 }
-if (versionSw !== 'V2.0.0') fail('الإصدار المتوقع لهذا الإصدار هو V2.0.0 وليس ' + versionSw);
+if (versionSw !== 'V2.0.1') fail('الإصدار المتوقع لهذا الإصدار هو V2.0.1 وليس ' + versionSw);
+
+// 6.1) تنسيق مشغّلي القرآن والمنصة لمنع تشغيل مصدرين صوتيين بالتزامن.
+if (!/window\.QuranPlayerAudio\s*=\s*audio/.test(appSrc)) fail('مشغل القرآن غير مكشوف لمدير تنسيق الصوت');
+if (!/window\.QuranPlatform\?\.stop\(\)/.test(appSrc)) fail('بدء التلاوة لا يوقف صوت المنصة');
+if (!/quranAudio\(\)\?\.pause\(\)/.test(platformSrc)) fail('مشغل المنصة لا يوقف تلاوة القرآن');
+if (!/window\.QuranPlatform\s*=\s*\{\s*showView,\s*stop\s*\}/.test(platformSrc)) fail('واجهة إيقاف مشغل المنصة غير متاحة للتكامل');
+if (/id="platformAudio"[^>]*\bcontrols\b/.test(html)) fail('مشغل المنصة ما زال يستخدم عناصر التحكم الافتراضية للمتصفح');
+for (const id of ['platformPlayBtn','platformStopBtn','platformSeekBar','platformBackBtn','platformForwardBtn']) {
+  if (!html.includes('id="' + id + '"')) fail('عنصر تحكم مشغل المنصة مفقود: ' + id);
+}
+if (!/\.platform-view\s*\{[^}]*display:\s*flex[^}]*min-height:\s*0/s.test(platformCss)) fail('تخطيط المنصة لا يحدد مساحة مرنة قابلة للتمرير');
+if (!/@media\s*\(max-width:\s*620px\)/.test(platformCss)) fail('تنسيقات الهاتف للمنصة مفقودة');
+if (!/platform-player \.seek/.test(platformCss) || !/platform-player \.controls/.test(platformCss)) fail('تنسيق عناصر مشغل المنصة غير مكتمل');
 
 // 7) فحوص إمكانية الوصول الأساسية.
 const viewport = html.match(/<meta\s+name="viewport"\s+content="([^"]+)"/i)?.[1] || '';

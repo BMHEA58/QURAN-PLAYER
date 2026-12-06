@@ -5,7 +5,7 @@
    - الخطوط: من الذاكرة مع تحديث خلفي
    - الصوت: لا يعترضه هذا الملف (يُدار في المرحلة 6 عبر التنزيل الصريح) */
 
-const VERSION = 'v8';
+const VERSION = 'V1.0.6-1';
 const SHELL = `qp-shell-${VERSION}`;
 const API = 'quran-api-v1';
 const FONTS = 'qp-fonts-v1';
@@ -15,7 +15,9 @@ const NET_TIMEOUT = 4000; // بعدها نستخدم النسخة المحفوظ
 
 const SHELL_FILES = [
   './', 'index.html', 'style.css', 'app.js', 'i18n.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+  'icons/icon-32.png', 'icons/icon-72.png', 'icons/icon-96.png', 'icons/icon-128.png',
+  'icons/icon-144.png', 'icons/icon-152.png', 'icons/icon-192.png', 'icons/icon-384.png',
+  'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', event => {

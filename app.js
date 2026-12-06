@@ -1,7 +1,7 @@
 'use strict';
 /* مشغل القرآن الكريم — المرحلة 2: القرّاء والتشغيل */
 
-const APP_VERSION = 'v8'; // يطابق VERSION في sw.js و<meta name="app-version"> في index.html (يفحصه tools/check.mjs)
+const APP_VERSION = 'V1.0.6-1'; // رقم إصدار التطبيق.
 const API = 'https://www.mp3quran.net/api/v3';
 const CACHE_TTL = 7 * 864e5; // أسبوع: قوائم القرّاء والسور تُجلب مرة واحدة فقط لتوفير البيانات
 const $ = id => document.getElementById(id);
@@ -1157,9 +1157,7 @@ document.addEventListener('pointerdown', e => { // النقر خارج القا�
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLangMenu(); closeFontPanel(); } });
 
-// منع التكبير بالأصابع (آيفون يتجاهل user-scalable=no)
-['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
-
+// لا نعطّل إيماءات التكبير؛ احتراماً لإعدادات إمكانية الوصول في نظام التشغيل والمتصفح.
 // نصوص الحالة الأولى (قبل اختيار سورة) بلغة الواجهة
 function idleTexts() {
   if (state.surah) return;
@@ -1184,13 +1182,6 @@ async function refreshLanguage() {
 }
 I18n.onChange(refreshLanguage);
 
-/* ---------- مجتمع واتساب ---------- */
-function initCommunity() {
-  const ok = /^https:\/\/chat\.whatsapp\.com\//.test(COMMUNITY_URL);
-  $('community').hidden = !ok;
-  if (ok) $('communityLink').href = COMMUNITY_URL;
-}
-initCommunity();
 idleTexts();
 
 /* ---------- البدء ---------- */

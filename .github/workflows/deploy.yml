@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
-# ينشر الموقع عند كل push على الفرع main (أو يدوياً من تبويب Actions)
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -36,9 +37,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
-          include-hidden-files: true   # لينشر مجلد .well-known (security.txt)
+          include-hidden-files: true
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:

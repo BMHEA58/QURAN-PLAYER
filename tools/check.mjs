@@ -71,7 +71,7 @@ const versionHtml = html.match(/name="app-version" content="([^"]+)"/)?.[1];
 if (!versionSw || versionSw !== versionApp || versionSw !== versionHtml) {
   fail('أرقام الإصدار غير متطابقة: sw.js=' + versionSw + ' app.js=' + versionApp + ' index.html=' + versionHtml);
 }
-if (versionSw !== 'v1.0.6') fail('الإصدار المتوقع لهذا الإصدار هو v1.0.6 وليس ' + versionSw);
+if (versionSw !== 'V1.0.6-1') fail('الإصدار المتوقع لهذا الإصدار هو V1.0.6-1 وليس ' + versionSw);
 
 // 7) فحوص إمكانية الوصول الأساسية.
 const viewport = html.match(/<meta\s+name="viewport"\s+content="([^"]+)"/i)?.[1] || '';
@@ -94,6 +94,9 @@ for (const match of html.matchAll(/<(?:input|select|textarea)\b([^>]*)>/gi)) {
   if (!hasAriaName && !hasForLabel && !wrappedInLabel) fail('حقل إدخال بلا تسمية واضحة: ' + attributes.slice(0, 100));
 }
 if (!/aria-live="polite"/.test(html)) warn('يُفضّل توفير منطقة aria-live لإعلان الحالات الديناميكية');
+if (!/id="communityBtn"[^>]*href="https:\/\/chat\.whatsapp\.com\//.test(html)) fail('زر مجتمع واتساب غير موجود أو رابط الدعوة غير صالح');
+if (/id="community"|id="communityLink"/.test(html)) fail('ما زال رابط المجتمع النصي القديم موجوداً في الصفحة');
+if (!/return 'ar';/.test(read('i18n.js'))) fail('اللغة العربية ليست اللغة الافتراضية');
 
 // 8) اكتمال الترجمات: النصوص المستخدمة لها مقابل إنجليزي وفرنسي.
 const I18n = vm.runInNewContext(read('i18n.js') + '\n;I18n', {});

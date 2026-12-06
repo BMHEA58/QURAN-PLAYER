@@ -171,3 +171,8 @@ html:not([lang="ar"]) .surah-head h2{font-family:var(--ui);font-size:1.7rem}
   .now-surah{font-size:1.4rem}
   .ayahs{font-size:calc(2rem*var(--ayah-scale,1))}
 }
+
+/* اختصار مجتمع واتساب في شريط العنوان */
+.titlebar .community-shortcut{flex:none;border:1px solid rgba(37,211,102,.45);color:#25d366;text-decoration:none}
+.titlebar .community-shortcut:hover{background:rgba(37,211,102,.12)}
+.titlebar .community-shortcut .ico{width:1.35rem;height:1.35rem}

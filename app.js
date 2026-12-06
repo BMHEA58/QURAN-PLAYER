@@ -1,7 +1,7 @@
 'use strict';
 /* مشغل القرآن الكريم — المرحلة 2: القرّاء والتشغيل */
 
-const APP_VERSION = 'v1.0.6'; // يطابق إصدار Service Worker وبيانات الصفحة.
+const APP_VERSION = 'V1.0.6-1'; // رقم إصدار التطبيق.
 const API = 'https://www.mp3quran.net/api/v3';
 const CACHE_TTL = 7 * 864e5; // أسبوع: قوائم القرّاء والسور تُجلب مرة واحدة فقط لتوفير البيانات
 const $ = id => document.getElementById(id);
@@ -1182,13 +1182,6 @@ async function refreshLanguage() {
 }
 I18n.onChange(refreshLanguage);
 
-/* ---------- مجتمع واتساب ---------- */
-function initCommunity() {
-  const ok = /^https:\/\/chat\.whatsapp\.com\//.test(COMMUNITY_URL);
-  $('community').hidden = !ok;
-  if (ok) $('communityLink').href = COMMUNITY_URL;
-}
-initCommunity();
 idleTexts();
 
 /* ---------- البدء ---------- */

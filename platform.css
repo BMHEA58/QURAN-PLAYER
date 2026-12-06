@@ -53,3 +53,15 @@
 .platform-player{position:fixed;z-index:28;inset-inline:0;bottom:0;margin:0;padding:.7rem calc(1rem + env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));border-top:1px solid var(--gold);box-shadow:0 -5px 18px rgba(0,0,0,.28)}
 body:has(.platform-player:not([hidden])) .platform-view{padding-bottom:11rem}
 @media(min-width:1000px){.platform-player{inset-inline-start:400px}.platform-view{padding-bottom:1rem!important}}
+
+/* V2.1.1: مشغل المنصة عمود جانبي ثابت بجوار المحتوى على الشاشات الكبيرة */
+@media (min-width:1000px){
+  .platform-player{position:fixed;top:8.5rem;right:0;bottom:0;left:auto;width:clamp(18rem,25vw,25rem);height:calc(100dvh - 8.5rem);min-height:0;margin:0;padding:1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:1.25rem;overflow-y:auto;border-top:0;border-left:1px solid var(--gold);background:var(--deep)}
+  body:has(.platform-player:not([hidden])) .reader,body:has(.platform-player:not([hidden])) .platform-view{margin-right:clamp(18rem,25vw,25rem);padding-bottom:1.5rem;width:auto;max-width:none}
+  body:has(.platform-player:not([hidden])) .platform-view{padding-inline:1.5rem}
+  .platform-player .platform-now{flex-direction:column;align-items:center;text-align:center}
+  .platform-player .platform-avatar{width:7rem;height:7rem;font-size:2.5rem}
+  .platform-player .meta{text-align:center}
+  .platform-player .platform-seek{width:100%}
+  .platform-player .platform-controls{justify-content:center;gap:.8rem}
+}

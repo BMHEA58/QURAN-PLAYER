@@ -19,6 +19,8 @@ const I18n = (() => {
     'تثبيت': 'Install', 'التطبيق': 'app', 'على جهازك': 'on your device',
     'بحث في آيات القرآن الكريم': 'Search the Quran', 'بحث في الآيات': 'Search verses',
     'اللغة': 'Language',
+    'مجتمع واتساب لمناقشة الإضافات وتحسين الموقع': 'WhatsApp community for suggestions and site improvements',
+    'مجتمع واتساب': 'WhatsApp community',
     'القارئ': 'Reciter', 'القرّاء': 'Reciters', 'السورة': 'Surah',
     'قارئ وسورة عشوائيان': 'Random reciter & surah',
     'الترجمة الإنجليزية': 'English translation',
@@ -135,6 +137,8 @@ const I18n = (() => {
     'تثبيت': 'Installer', 'التطبيق': 'l’application', 'على جهازك': 'sur votre appareil',
     'بحث في آيات القرآن الكريم': 'Rechercher dans le Coran', 'بحث في الآيات': 'Rechercher des versets',
     'اللغة': 'Langue',
+    'مجتمع واتساب لمناقشة الإضافات وتحسين الموقع': 'Communauté WhatsApp pour les suggestions et l’amélioration du site',
+    'مجتمع واتساب': 'Communauté WhatsApp',
     'القارئ': 'Récitateur', 'القرّاء': 'Récitateurs', 'السورة': 'Sourate',
     'قارئ وسورة عشوائيان': 'Récitateur et sourate au hasard',
     'الترجمة الإنجليزية': 'Traduction française',
@@ -248,8 +252,7 @@ const I18n = (() => {
 
   function detect() {
     try { const s = localStorage.getItem(STORE); if (LANGS[s]) return s; } catch { /* تجاهل */ }
-    const nav = String((typeof navigator !== 'undefined' && navigator.language) || 'ar').slice(0, 2).toLowerCase();
-    return LANGS[nav] ? nav : 'ar';
+    return 'ar';
   }
   let lang = detect();
   const listeners = [];

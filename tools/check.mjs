@@ -73,7 +73,7 @@ const versionHtml = html.match(/name="app-version" content="([^"]+)"/)?.[1];
 if (!versionSw || versionSw !== versionApp || versionSw !== versionHtml) {
   fail('أرقام الإصدار غير متطابقة: sw.js=' + versionSw + ' app.js=' + versionApp + ' index.html=' + versionHtml);
 }
-if (versionSw !== 'V2.0.1') fail('الإصدار المتوقع لهذا الإصدار هو V2.0.1 وليس ' + versionSw);
+if (versionSw !== 'V2.1.0') fail('الإصدار المتوقع لهذا الإصدار هو V2.0.1 وليس ' + versionSw);
 
 // 6.1) تنسيق مشغّلي القرآن والمنصة لمنع تشغيل مصدرين صوتيين بالتزامن.
 if (!/window\.QuranPlayerAudio\s*=\s*audio/.test(appSrc)) fail('مشغل القرآن غير مكشوف لمدير تنسيق الصوت');

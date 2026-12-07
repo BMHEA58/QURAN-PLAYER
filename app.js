@@ -1,7 +1,7 @@
 'use strict';
 /* مشغل القرآن الكريم — المرحلة 2: القرّاء والتشغيل */
 
-const APP_VERSION = 'V2.0.1'; // رقم إصدار التطبيق.
+const APP_VERSION = 'V2.1.0'; // رقم إصدار التطبيق.
 const API = 'https://www.mp3quran.net/api/v3';
 const CACHE_TTL = 7 * 864e5; // أسبوع: قوائم القرّاء والسور تُجلب مرة واحدة فقط لتوفير البيانات
 const $ = id => document.getElementById(id);
@@ -372,13 +372,14 @@ async function renderText(id) {
 
 async function showTranslation(id, token) {
   try {
-    const tr = await QuranData.getTranslation(id, I18n.info.tr);
+    const translationCode = $('translationLanguage').value === 'fr' ? 'fr.hamidullah' : 'en.sahih';
+    const tr = await QuranData.getTranslation(id, translationCode);
     if (token !== textToken) return;
     const spans = el.ayahs.querySelectorAll('.trans');
     if (spans.length !== tr.length) { // الترجمة بترقيم حفص
       return toast(_('الترجمة بترقيم حفص ولا تطابق عدد آيات هذه السورة في الرواية المعروضة.'));
     }
-    spans.forEach((span, i) => { span.lang = I18n.info.trLang; span.textContent = tr[i]; });
+    spans.forEach((span, i) => { span.lang = translationCode.startsWith('fr.') ? 'fr' : 'en'; span.textContent = tr[i]; });
   } catch (err) {
     console.error(err);
     toast(_('تعذّر تحميل الترجمة.'));
@@ -1026,10 +1027,8 @@ el.prev.addEventListener('click', prevAction);
 el.next.addEventListener('click', nextAction);
 el.repeat.addEventListener('click', () => { setRepeat(!audio.loop); saveSession(); });
 ['wheel', 'touchmove'].forEach(ev => el.reader.addEventListener(ev, () => { lastUserScroll = Date.now(); }, { passive: true }));
-el.trans.addEventListener('change', () => {
-  saveSession();
-  if (el.trans.checked && state.surah) showTranslation(state.surah, textToken);
-});
+el.trans.addEventListener('change', () => { saveSession(); if (el.trans.checked && state.surah) showTranslation(state.surah, textToken); });
+$('translationLanguage').addEventListener('change', () => { saveSession(); if (el.trans.checked && state.surah) showTranslation(state.surah, textToken); });
 el.riwaya.addEventListener('change', () => {
   saveSession();
   if (state.surah) { renderedKey = null; renderText(state.surah); prepareTimeline(state.surah); }

@@ -1,0 +1,203 @@
+"""مجموعة اختبارات المتصفح (Chromium حقيقي عبر Playwright).
+الاستعمال: python3 tests/browser_suite.py [رابط_الموقع]
+- كل نقاط الشبكة الخارجية تُحاكى (لا اتصال بالإنترنت مطلوب).
+- Service Worker معطّل في الاختبارات حتى تُطبَّق المحاكاة على كل الطلبات.
+- يخرج بالرمز 1 عند أي فشل."""
+import json, sys, wave, struct, math, io
+from playwright.sync_api import sync_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/index.html'
+CORS = {'access-control-allow-origin': '*'}
+
+def wav_bytes(seconds=3):
+    buf = io.BytesIO()
+    w = wave.open(buf, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
+    w.writeframes(b''.join(struct.pack('<h', int(6000 * math.sin(2 * math.pi * 440 * i / 8000))) for i in range(8000 * seconds)))
+    w.close(); return buf.getvalue()
+WAV = wav_bytes(120)  # طويل بما يكفي: لا ينتهي المقطع ولا ينتقل المشغل تلقائياً أثناء الاختبار
+
+RECITERS = {'reciters': [
+    {'id': 1, 'name': 'ماهر المعيقلي', 'moshaf': [{'id': 1, 'name': 'رواية حفص عن عاصم', 'server': 'https://audio.example/maher/', 'surah_list': '1,2,114'}]},
+    {'id': 2, 'name': 'مشاري العفاسي', 'moshaf': [{'id': 2, 'name': 'رواية ورش عن نافع', 'server': 'https://audio.example/mishary/', 'surah_list': '1,2'}]}]}
+SUWAR = {'suwar': [{'id': 1, 'name': 'الفاتحة', 'makkia': 1}, {'id': 2, 'name': 'البقرة', 'makkia': 0}, {'id': 114, 'name': 'الناس', 'makkia': 1}]}
+RADIOS = {'radios': [
+    {'id': 1, 'name': 'إذاعة متاحة', 'url': 'https://radio.example/ok.mp3', 'description': 'بث مباشر'},
+    {'id': 2, 'name': 'إذاعة معطلة', 'url': 'https://radio.example/down.mp3', 'description': 'بث مباشر'}]}
+AYAHS_TEXT = {1: ['بسم الله الرحمن الرحيم', 'الحمد لله رب العالمين', 'الرحمن الرحيم'], 2: ['الم', 'ذلك الكتاب لا ريب فيه', 'هدى للمتقين']}
+
+def full_quran_stub():
+    surahs = []
+    for n in range(1, 115):
+        ay = [f'كلمة {n} {i}' for i in range(1, 56)]
+        if n == 1: ay[1] = 'الحمد لله رب العالمين'
+        surahs.append({'number': n, 'ayahs': [{'numberInSurah': i + 1, 'text': t} for i, t in enumerate(ay)]})
+    return {'code': 200, 'data': {'surahs': surahs}}
+
+def quran_text(edition_surahs):
+    return {'code': 200, 'data': {'surahs': [{'number': n, 'ayahs': [{'numberInSurah': i + 1, 'text': t} for i, t in enumerate(a)]} for n, a in edition_surahs.items()]}}
+
+def make_route(log):
+    def route(r):
+        u = r.request.url
+        if r.request.method == 'OPTIONS':
+            return r.fulfill(status=204, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+        if u.startswith('http://localhost'):
+            return r.continue_()
+        if '/api/v3/reciters' in u: return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(RECITERS))
+        if '/api/v3/suwar' in u: return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(SUWAR))
+        if '/v4/radios' in u or '/api/v3/radios' in u: return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(RADIOS))
+        if 'ayat_timing' in u: return r.fulfill(status=404, body='none')
+        if 'alquran.cloud' in u and 'quran-simple-clean' in u:
+            return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(full_quran_stub()))
+        if 'alquran.cloud' in u and '/surah/' in u:
+            n = int(u.split('/surah/')[1].split('/')[0])
+            ay = AYAHS_TEXT.get(n, ['x'])
+            return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps({'code': 200, 'data': {'numberOfAyahs': len(ay), 'ayahs': [{'numberInSurah': i + 1, 'text': t} for i, t in enumerate(ay)]}}))
+        if '.mp3' in u:
+            log.append(u)
+            if 'down.mp3' in u: return r.fulfill(status=404, body='gone')
+            return r.fulfill(status=200, content_type='audio/wav', headers={'accept-ranges': 'bytes', **CORS}, body=WAV)
+        if 'wikipedia' in u or 'wikimedia' in u or 'googleapis' in u or 'gstatic' in u or 'jsdelivr' in u:
+            return r.abort()
+        return r.abort()
+    return route
+
+RESULTS = []
+def check(name, cond, detail=''):
+    RESULTS.append((name, bool(cond), detail))
+    print(('PASS ' if cond else 'FAIL ') + name + (('  — ' + str(detail)) if (detail and not cond) else ''))
+
+def new_page(p, mobile=False):
+    b = p.chromium.launch()
+    vw = {'width': 390, 'height': 844} if mobile else {'width': 1440, 'height': 900}
+    ctx = b.new_context(service_workers='block', viewport=vw, locale='ar', is_mobile=mobile, has_touch=mobile)
+    pg = ctx.new_page()
+    errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e)[:200]))
+    mp3 = []
+    pg.route('**/*', make_route(mp3))
+    return b, pg, errors, mp3
+
+def wait_reciters(pg):
+    pg.wait_for_function("document.getElementById('reciterInput') && !document.getElementById('reciterInput').disabled", timeout=8000)
+
+def run():
+    with sync_playwright() as p:
+        # --- T1: التحميل والتخطيط على الهاتف والحاسوب ---
+        for mobile, tag in [(True, 'phone'), (False, 'desktop')]:
+            b, pg, errs, _ = new_page(p, mobile)
+            pg.goto(BASE); pg.wait_for_timeout(1000)
+            tabs = pg.evaluate("[...document.querySelectorAll('.platform-nav button')].map(b=>b.dataset.view)")
+            check(f'{tag}: الأقسام السبعة موجودة', tabs == ['quran', 'live', 'tafsir', 'stories', 'lessons', 'library', 'records'], tabs)
+            for v in ['live', 'tafsir', 'stories', 'lessons', 'library', 'records', 'quran']:
+                pg.locator(f'.platform-nav button[data-view="{v}"]').click(); pg.wait_for_timeout(250)
+            over = pg.evaluate("""(()=>{const W=innerWidth;const bad=[];document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;const r=e.getBoundingClientRect();if(r.width>1&&(r.right>W+2||r.left<-2)&&!e.closest('.platform-nav,.combo ul,.seg,.sr-list,.dl-list'))bad.push(e.className.toString().slice(0,30)||e.tagName)});return [...new Set(bad)].slice(0,5)})()""")
+            check(f'{tag}: لا عناصر خارج الشاشة', not over, over)
+            check(f'{tag}: لا تمرير أفقي للصفحة', not pg.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+            check(f'{tag}: لا أخطاء صفحة أثناء التنقل', not errs, errs)
+            check(f'{tag}: تقييد التكبير موجود', 'user-scalable=no' in pg.content())
+            b.close()
+
+        # --- T2: قائمة القرّاء والتلاوة والمشغل المشترك ---
+        b, pg, errs, mp3 = new_page(p, True)
+        pg.goto(BASE); wait_reciters(pg)
+        pg.click('#reciterInput'); pg.wait_for_timeout(300)
+        n = pg.evaluate("document.querySelectorAll('#reciterList li[data-i]').length")
+        check('القرّاء: القائمة تُفتح وتعرض القرّاء', n == 2, n)
+        pg.locator('#reciterList li[data-i]').first.click(); pg.wait_for_timeout(400)
+        check('القرّاء: اختيار القارئ يحدّد حقل القارئ', pg.evaluate("document.getElementById('reciterInput').value") != '')
+        pg.select_option('#surahSelect', index=1); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('playBtn').click()"); pg.wait_for_timeout(900)
+        check('التلاوة: الصوت يُحمّل من خادم القارئ', any('audio.example' in u and u.endswith('.mp3') for u in mp3), mp3[:2])
+        check('التلاوة: المالك هو القرآن', pg.evaluate("PlayerCore.owner()") == 'quran')
+        check('التلاوة: نص السورة يظهر', pg.evaluate("document.querySelectorAll('#ayahsContainer .ayah').length") >= 1)
+        check('السجلات: تُسجَّل تلاوة', pg.evaluate("Activity.stats().quranPlays") >= 1)
+        b.close()
+
+        # --- T3: البث يسلب الصوت من التلاوة، وزر الإيقاف يعيده ---
+        b, pg, errs, mp3 = new_page(p, True)
+        pg.goto(BASE); wait_reciters(pg)
+        pg.click('#reciterInput'); pg.wait_for_timeout(300)
+        pg.locator('#reciterList li[data-i]').first.click(); pg.wait_for_timeout(300)
+        pg.select_option('#surahSelect', index=1); pg.wait_for_timeout(200)
+        pg.evaluate("document.getElementById('playBtn').click()"); pg.wait_for_timeout(700)
+        pg.locator('.platform-nav button[data-view="live"]').click(); pg.wait_for_timeout(500)
+        pg.locator('#liveGrid .station').first.locator('button:has-text("استمع")').click(); pg.wait_for_timeout(800)
+        check('البث: المالك صار المنصة', pg.evaluate("PlayerCore.owner()") == 'platform')
+        check('البث: موضع التلاوة محفوظ عند التسليم', pg.evaluate("!!PlayerCore.parked('quran')"))
+        check('البث: زر الإيقاف ظاهر', pg.evaluate("!document.getElementById('stopLiveBtn').hidden"))
+        pg.evaluate("document.getElementById('stopLiveBtn').click()"); pg.wait_for_timeout(300)
+        check('الإيقاف: لا مالك للصوت', pg.evaluate("PlayerCore.owner()") is None)
+        check('الإيقاف: زر الإيقاف يختفي', pg.evaluate("document.getElementById('stopLiveBtn').hidden"))
+        check('الإيقاف: موضع التلاوة محفوظ', pg.evaluate("!!PlayerCore.parked('quran')"))
+        b.close()
+
+        # --- T4: الجلسة تُستعاد بعد إعادة التحميل ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); wait_reciters(pg)
+        pg.click('#reciterInput'); pg.wait_for_timeout(300)
+        pg.locator('#reciterList li[data-i]').nth(1).click(); pg.wait_for_timeout(300)
+        pg.select_option('#surahSelect', value='2'); pg.wait_for_timeout(600)  # البقرة صراحةً (لا بالفهرس)
+        pg.wait_for_timeout(2600)
+        pg.reload(); wait_reciters(pg); pg.wait_for_timeout(900)
+        restored = pg.evaluate("[state.reciter&&state.reciter.name, state.surah]")
+        check('الجلسة: القارئ والسورة يُستعادان بعد إعادة التحميل', restored[0] == 'مشاري العفاسي' and restored[1] == 2, restored)
+        b.close()
+
+        # --- T4b: ترحيل الجلسة القديمة إلى المسار الموحّد ---
+        b, pg, errs, mp3 = new_page(p, False)
+        legacy = json.dumps({'server': 'https://audio.example/maher/', 'surah': 1, 't': 0, 'd': 0, 'repeat': False, 'trans': False, 'riwaya': 'auto', 'fontScale': 100, 'lang': 'ar', 'stamp': 1})
+        pg.add_init_script("if(!sessionStorage.getItem('seeded')){localStorage.setItem('qp:session', %s);sessionStorage.setItem('seeded','1');}" % json.dumps(legacy))
+        pg.goto(BASE); wait_reciters(pg); pg.wait_for_timeout(700)
+        check('الترحيل: الجلسة القديمة تُستعاد', pg.evaluate("state.reciter && state.reciter.name") == 'ماهر المعيقلي')
+        check('الترحيل: الصيغة القديمة تُحذف بعد النقل', pg.evaluate("localStorage.getItem('qp:session')") is None)
+        b.close()
+
+        # --- T4c: احتياطي localStorage عند تعذّر IndexedDB ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); wait_reciters(pg)
+        pg.evaluate("(Offline.kvSet = () => Promise.reject(new Error('idb down'))) && 0")
+        pg.click('#reciterInput'); pg.wait_for_timeout(300)
+        pg.locator('#reciterList li[data-i]').nth(0).click(); pg.wait_for_timeout(800)
+        check('الاحتياطي: الجلسة تُحفظ في الاحتياطي عند تعطّل IndexedDB', pg.evaluate("!!localStorage.getItem('qp:session:fallback')"))
+        b.close()
+
+        # --- T5: البحث في الآيات ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); pg.wait_for_timeout(800)
+        pg.click('#searchBtn'); pg.wait_for_timeout(400)
+        pg.fill('#searchInput', 'الحمد'); pg.wait_for_timeout(1400)
+        hits = pg.evaluate("document.querySelectorAll('#searchResults .sr-item').length")
+        check('البحث: يعرض نتيجة للعبارة', hits >= 1, hits)
+        b.close()
+
+        # --- T6: حالة البث الحقيقية ---
+        b, pg, errs, mp3 = new_page(p, True)
+        pg.goto(BASE); pg.wait_for_timeout(800)
+        pg.locator('.platform-nav button[data-view="live"]').click(); pg.wait_for_timeout(600)
+        before = pg.evaluate("[...document.querySelectorAll('.station-status')].map(e=>e.dataset.state)")
+        check('البث: الحالة غير مؤكدة قبل الفحص', before == ['unknown', 'unknown'], before)
+        btns = pg.locator('.station-actions button:has-text("تحقق")')
+        for k in range(btns.count()):
+            btns.nth(k).click(); pg.wait_for_timeout(200)
+        pg.wait_for_function("[...document.querySelectorAll('.station-status')].every(e=>['online','offline'].includes(e.dataset.state))", timeout=20000)
+        after = pg.evaluate("[...document.querySelectorAll('.station-status')].map(e=>e.dataset.state)")
+        check('البث: المحطة السليمة متصلة والمعطلة غير متاحة', after == ['online', 'offline'], after)
+        b.close()
+
+        # --- T7: اللغة الإنجليزية ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); pg.wait_for_timeout(800)
+        pg.click('#langBtn'); pg.wait_for_timeout(200)
+        pg.locator('#langMenu button[data-lang="en"]').click(); pg.wait_for_timeout(800)
+        check('اللغة: الإنجليزية تُفعَّل', pg.evaluate("document.documentElement.lang") == 'en' and pg.evaluate("document.documentElement.dir") == 'ltr')
+        check('اللغة: تبويب القرآن بالإنجليزية', 'Quran' in pg.locator('.platform-nav button[data-view="quran"]').inner_text())
+        check('اللغة: لا أخطاء أثناء التبديل', not errs, errs)
+        b.close()
+
+    failed = [r for r in RESULTS if not r[1]]
+    print(f'\nالمجموع: {len(RESULTS)} | نجح: {len(RESULTS)-len(failed)} | فشل: {len(failed)}')
+    sys.exit(1 if failed else 0)
+
+if __name__ == '__main__':
+    run()

@@ -1,0 +1,84 @@
+{
+ "source": {
+  "name": "مكتبة المسلم",
+  "drive": "https://drive.google.com/drive/folders/1qqMXpntj-_kMO8rdTa6jYryfUWFzdVgB",
+  "license": "غير مُتحقق منه (بطلب المالك)"
+ },
+ "status": "عناوين من وصف المجلد؛ معرّفات الملفات لم تُستخرج بعد",
+ "categories": [
+  {
+   "id": "aqida",
+   "name": "العقيدة",
+   "books": [
+    {
+     "title": "مقدمة الرسالة",
+     "author": "ابن أبي زيد القيرواني",
+     "driveFileId": null
+    },
+    {
+     "title": "كتاب الأصول الثلاثة",
+     "author": "محمد بن عبد الوهاب",
+     "driveFileId": null
+    },
+    {
+     "title": "كتاب كشف الشبهات",
+     "author": "محمد بن عبد الوهاب",
+     "driveFileId": null
+    },
+    {
+     "title": "كتاب التوحيد",
+     "author": null,
+     "driveFileId": null
+    },
+    {
+     "title": "كتاب القواعد الأربعة",
+     "author": "محمد بن عبد الوهاب",
+     "driveFileId": null
+    },
+    {
+     "title": "رسالة الشرك ومظاهره",
+     "author": "مبارك الميلي",
+     "driveFileId": null
+    }
+   ]
+  },
+  {
+   "id": "tajweed",
+   "name": "التجويد",
+   "books": [
+    {
+     "title": "تحفة الأطفال",
+     "author": "سليمان الجمزوري",
+     "driveFileId": null
+    },
+    {
+     "title": "مذكرة الترتيل",
+     "author": "الشيخ شراطي",
+     "driveFileId": null
+    }
+   ]
+  },
+  {
+   "id": "quran-sciences",
+   "name": "علوم القرآن",
+   "books": [
+    {
+     "title": "مباحث في علوم القرآن",
+     "author": "مناع خليل القطّان",
+     "driveFileId": null
+    }
+   ]
+  },
+  {
+   "id": "sira",
+   "name": "السيرة",
+   "books": [
+    {
+     "title": "الرحيق المختوم",
+     "author": null,
+     "driveFileId": null
+    }
+   ]
+  }
+ ]
+}

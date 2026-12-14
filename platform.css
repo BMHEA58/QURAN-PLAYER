@@ -1,22 +1,9 @@
 /* مشغل المنصة: نفس لغة مشغل القرآن، مع أدوات تحكم موحدة ومتجاوبة */
 .platform-view{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
 .platform-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:1rem}
-.platform-player{position:relative;z-index:7;display:grid;flex:none;gap:.55rem;margin:0 -1rem -1rem;padding:.7rem calc(.9rem + env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) calc(.9rem + env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--deep)}
-.platform-player .now{display:flex;flex-direction:row;align-items:center;text-align:start;gap:.7rem;min-width:0}
-.platform-player .avatar{flex:none;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;overflow:hidden;background:var(--lift);border:1.5px solid var(--gold);color:var(--gold);font:400 1.5rem/1 var(--quran)}
-.platform-player .meta{flex:1;min-width:0}
-.platform-player .now-surah{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.platform-player .now-reciter{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:.88rem}
-.platform-player .seek{display:flex;align-items:center;gap:.6rem;direction:ltr;color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums}
-.platform-player .seek input{flex:1;min-width:0;accent-color:var(--gold)}
-.platform-player .controls{display:flex;justify-content:center;align-items:center;gap:.35rem;direction:ltr}
-.platform-player .icon-btn{display:grid;place-items:center;flex:none;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer}
-.platform-player .icon-btn:hover{background:var(--lift)}
-.platform-player .play{position:relative;width:3.3rem;height:3.3rem;background:var(--gold);color:var(--ink)}
-.platform-player .play:hover{background:#e3c25a}
-.platform-player .platform-skip{font-size:.78rem;font-weight:700}
-.platform-player .platform-audio-engine{display:none}
-.platform-player .icon-btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;gap:.4rem;margin:.4rem 0 .6rem}
+.seg .btn.active{border-color:var(--gold);color:var(--gold)}
+.books-cat{margin:1rem 0 .3rem;color:var(--gold)}
 .platform-empty{padding:1rem;border:1px dashed var(--line);border-radius:.7rem;color:var(--mute);text-align:center}
 #librarySearch{width:100%;min-height:2.5rem;margin:.5rem 0 .8rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:.6rem;background:var(--ink);color:inherit;font:inherit}
 .platform-nav{display:flex;flex:none;gap:.45rem;overflow-x:auto;overscroll-behavior-x:contain;padding:.65rem 1rem;border-bottom:1px solid var(--line);background:var(--deep);scrollbar-width:thin}
@@ -35,33 +22,36 @@
 .reader[hidden],.player[hidden],.platform-view[hidden],.platform-panel[hidden]{display:none!important}
 @media(max-width:620px){
   .platform-view{padding:.8rem}
-  .platform-player{margin-inline:-.8rem;margin-bottom:-.8rem;padding-inline:calc(.8rem + env(safe-area-inset-right)) calc(.8rem + env(safe-area-inset-left))}
   .media-grid{grid-template-columns:1fr}
   .platform-section-head{align-items:flex-start}
   .media-item{align-items:flex-start}
 }
 @media(min-width:1000px){
-  .app{grid-template-rows:auto auto minmax(0,1fr)}
-  .platform-nav{grid-column:1/-1;grid-row:2}
-  .reader,.player{grid-row:3}
-  .platform-view{grid-column:1/-1;grid-row:3;max-width:1500px;width:100%;margin:auto;padding:1.5rem 2rem}
-  .platform-player{margin-inline:-2rem;margin-bottom:-1.5rem;padding-inline:2rem}
-  .platform-player .now{flex-direction:row;text-align:start}
-  .platform-player .avatar{width:2.8rem;height:2.8rem}
+  /* الشبكة العريضة: الترويسة صف كامل، والمشغل الجانبي في العمود الأيسر، وقسم المحتوى في العمود الأيمن */
+  .platform-view{grid-column:2;grid-row:2;min-width:0;max-width:none;width:auto;margin:0;padding:1.5rem 2rem;overflow:auto}
 }
 
-.platform-player{position:fixed;z-index:28;inset-inline:0;bottom:0;margin:0;padding:.7rem calc(1rem + env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));border-top:1px solid var(--gold);box-shadow:0 -5px 18px rgba(0,0,0,.28)}
-body:has(.platform-player:not([hidden])) .platform-view{padding-bottom:11rem}
-@media(min-width:1000px){.platform-player{inset-inline-start:400px}.platform-view{padding-bottom:1rem!important}}
 
 /* V2.1.1: مشغل المنصة عمود جانبي ثابت بجوار المحتوى على الشاشات الكبيرة */
-@media (min-width:1000px){
-  .platform-player{position:fixed;top:8.5rem;right:0;bottom:0;left:auto;width:clamp(18rem,25vw,25rem);height:calc(100dvh - 8.5rem);min-height:0;margin:0;padding:1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:1.25rem;overflow-y:auto;border-top:0;border-left:1px solid var(--gold);background:var(--deep)}
-  body:has(.platform-player:not([hidden])) .reader,body:has(.platform-player:not([hidden])) .platform-view{margin-right:clamp(18rem,25vw,25rem);padding-bottom:1.5rem;width:auto;max-width:none}
-  body:has(.platform-player:not([hidden])) .platform-view{padding-inline:1.5rem}
-  .platform-player .platform-now{flex-direction:column;align-items:center;text-align:center}
-  .platform-player .platform-avatar{width:7rem;height:7rem;font-size:2.5rem}
-  .platform-player .meta{text-align:center}
-  .platform-player .platform-seek{width:100%}
-  .platform-player .platform-controls{justify-content:center;gap:.8rem}
-}
+
+
+/* السجلات: بطاقات الإحصائيات */
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
+.stat{padding:.7rem;border:1px solid var(--line);border-radius:.7rem;background:var(--deep);text-align:center}
+.stat strong{display:block;font-size:1.4rem;color:var(--gold)}
+.stat small{color:var(--mute)}
+@media (min-width:700px){.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* سبعة أقسام: شبكة ثابتة (سطران على الهاتف، صف واحد على الشاشة العريضة) بدل تمرير أفقي يخفي الأزرار */
+.platform-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:.4rem;flex:none;overflow:visible;white-space:normal;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+.platform-nav .platform-tab{align-self:start;height:auto;min-width:0;padding-inline:.35rem;font-size:.82rem;line-height:1.25;text-align:center;white-space:normal}
+@media (min-width:700px){.platform-nav{grid-template-columns:repeat(7,minmax(0,1fr))}.platform-nav .platform-tab{font-size:.9rem}}
+
+/* حالة البث: نقطة ملونة مع نص، ولا تعتمد على اللون وحده */
+.station-status{display:flex;align-items:center;gap:.45rem;margin:.4rem 0;font-size:.85rem;color:var(--mute)}
+.status-dot{width:.6rem;height:.6rem;border-radius:50%;background:#6b7280;flex:none}
+.station-status[data-state="checking"] .status-dot{background:#d4a017}
+.station-status[data-state="online"] .status-dot{background:#22c55e}
+.station-status[data-state="offline"] .status-dot{background:#ef4444}
+.station-status[data-state="online"]{color:#86efac}
+.station-status[data-state="offline"]{color:#fca5a5}
+.station-actions{display:flex;flex-wrap:wrap;gap:.4rem}

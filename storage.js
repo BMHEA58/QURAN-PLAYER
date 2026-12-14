@@ -139,6 +139,9 @@ const Offline = (() => {
 
   return {
     supported, ready, has, list, totalSize, fetchBlob, save, blob, objectUrl, remove, clear, estimate,
-    folderSupported, pickFolder, folderName, folder, forgetFolder, writeFile
+    folderSupported, pickFolder, folderName, folder, forgetFolder, writeFile,
+    // مخزن عام صغير في IndexedDB (للجلسة وغيرها)
+    kvGet: key => kv('readonly', s => s.get(key)),
+    kvSet: (key, value) => kv('readwrite', s => s.put(value, key))
   };
 })();

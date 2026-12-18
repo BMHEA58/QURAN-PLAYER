@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="google-site-verification" content="mtp1mjycXndoP3xPIeF1MKorVXp-sZUxdy3Tl4AJYmM" />
 <script>(function(){try{var l=localStorage.getItem('qp:lang')||'ar';if(l==='en'||l==='fr'){var d=document.documentElement;d.lang=l;d.dir='ltr'}}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WZW4NJM8"></script>
 <script>
@@ -9,11 +8,10 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-<meta name="google-site-verification" content="mtp1mjycXndoP3xPIeF1MKorVXp-sZUxdy3Tl4AJYmM" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1530">
-<meta name="app-version" content="V2.7.0">
+<meta name="app-version" content="V2.8.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="منصة المسلم">
@@ -39,6 +37,14 @@
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></g></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zm16 0a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6.4-2.6a9 9 0 0 0 0 9.2l1.4-1.4a7 7 0 0 1 0-6.4zm12.8 0-1.4 1.4a7 7 0 0 1 0 6.4l1.4 1.4a9 9 0 0 0 0-9.2zM3 2 1.6 3.4 4 5.8A11 11 0 0 0 4 18.2l1.4-1.4A9 9 0 0 1 5 12a9 9 0 0 1 .9-4z"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v3H7v9a2 2 0 0 0 4 0v-1h2v1a4 4 0 0 1-4 4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h8V7zm0 4v2h6v-2z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M3 4h3v16H3zm5 0h3v16H8zm5 2 3-1 4 14-3 1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5l4 2-1 1.7-5-2.7V7z"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
@@ -50,16 +56,31 @@
 
   <header class="topbar">
     <div class="titlebar">
-      <a onclick="window.location.reload(); return false;" title="تحديث الصفحة"><img class="logo" src="icons/icon-96.png" alt="" width="96" height="96"></a>
-      <h1 class="brand" data-i18n> منصة المسلم </h1>
+      <img class="logo" src="icons/icon-96.png" alt="" width="96" height="96">
+      <h1 class="brand" data-i18n>منصة المسلم</h1>
+      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false" data-i18n-attr="aria-label,title" title="القائمة"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <button id="installBtn" class="btn install" type="button" hidden><span data-i18n>تثبيت</span><span class="mid" data-i18n>التطبيق</span><span class="wide" data-i18n>على جهازك</span></button>
       <button id="searchBtn" class="icon-btn" type="button" aria-label="بحث في آيات القرآن الكريم" title="بحث في الآيات" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
       <button id="langBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="اللغة" title="اللغة" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></button>
       <div id="langMenu" class="menu" role="menu" hidden></div>
     </div>
 
-    <nav aria-label="أقسام المنصة" data-i18n-attr="aria-label" class="platform-nav" aria-label="أقسام المنصة"><button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button><button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button><button class="platform-tab" data-view="tafsir" type="button" data-i18n>تفسير القرآن</button><button class="platform-tab" data-view="stories" type="button" data-i18n>قصص الأنبياء</button><button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button><button class="platform-tab" data-view="library" type="button" data-i18n>المكتبة الصوتية</button><button class="platform-tab" data-view="records" type="button" data-i18n>السجلات</button></nav>
+    <nav aria-label="أقسام المنصة" data-i18n-attr="aria-label" class="platform-nav" aria-label="أقسام المنصة"><button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button><button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button><button class="platform-tab" data-view="tafsir" type="button" data-i18n>تفسير القرآن</button><button class="platform-tab" data-view="stories" type="button" data-i18n>قصص الأنبياء</button><button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button><button class="platform-tab" data-view="library" type="button" data-i18n>المكتبة الصوتية</button><button class="platform-tab" data-view="records" type="button" data-i18n>السجل</button></nav>
   </header>
+<div id="drawerOverlay" class="drawer-overlay" aria-hidden="true"></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="أقسام المنصة" data-i18n-attr="aria-label">
+  <div class="drawer-head"><strong data-i18n>منصة المسلم</strong><button id="drawerClose" class="icon-btn" type="button" aria-label="إغلاق القائمة" data-i18n-attr="aria-label"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <nav class="drawer-nav" aria-label="أقسام المنصة">
+      <button class="drawer-item" type="button" data-go="quran"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n>القرآن الكريم</span></button>
+      <button class="drawer-item" type="button" data-go="live"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg><span data-i18n>البث المباشر</span></button>
+      <button class="drawer-item" type="button" data-go="tafsir"><svg class="ico" aria-hidden="true"><use href="#i-scroll"/></svg><span data-i18n>تفسير القرآن</span></button>
+      <button class="drawer-item" type="button" data-go="stories"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n>قصص الأنبياء</span></button>
+      <button class="drawer-item" type="button" data-go="lessons"><svg class="ico" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n>الدروس</span></button>
+      <button class="drawer-item" type="button" data-go="library"><svg class="ico" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n>المكتبة الصوتية</span></button>
+      <button class="drawer-item" type="button" data-go="records"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n>السجل</span></button>
+  </nav>
+</aside>
+
 
   
 <section id="platformView" class="platform-view" hidden>

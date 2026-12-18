@@ -35,7 +35,7 @@
 /* V2.1.1: مشغل المنصة عمود جانبي ثابت بجوار المحتوى على الشاشات الكبيرة */
 
 
-/* السجلات: بطاقات الإحصائيات */
+/* السجل: بطاقات الإحصائيات */
 .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
 .stat{padding:.7rem;border:1px solid var(--line);border-radius:.7rem;background:var(--deep);text-align:center}
 .stat strong{display:block;font-size:1.4rem;color:var(--gold)}
@@ -55,3 +55,21 @@
 .station-status[data-state="online"]{color:#86efac}
 .station-status[data-state="offline"]{color:#fca5a5}
 .station-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+
+/* زر القائمة والدرج الجانبي (الهاتف فقط) */
+.menu-btn{display:none}
+.drawer-overlay{position:fixed;inset:0;z-index:55;background:rgba(3,30,16,.62);display:none}
+.drawer-overlay.open{display:block}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:min(82vw,320px);z-index:60;display:flex;flex-direction:column;background:var(--deep);border-inline-start:1px solid var(--gold);box-shadow:-8px 0 24px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .25s ease;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.drawer.open{transform:none;visibility:visible}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.1rem;border-bottom:1px solid var(--line);color:var(--gold)}
+.drawer-nav{overflow-y:auto;padding:.4rem 0}
+.drawer-item{display:flex;align-items:center;gap:.8rem;width:100%;min-height:3rem;padding:.8rem 1.1rem;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.drawer-item:hover,.drawer-item:focus-visible{background:var(--lift)}
+.drawer-item[aria-current="page"]{color:var(--gold);background:rgba(212,175,55,.12)}
+.drawer-item .ico{color:var(--gold)}
+@media (max-width:699px){
+  .menu-btn{display:grid}
+  .platform-nav{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}

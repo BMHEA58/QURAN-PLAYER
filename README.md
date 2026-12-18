@@ -132,6 +132,6 @@ MIT — انظر ملف `LICENSE`. بيانات المصادر أعلاه تخض
 - `session.js`: مسار واحد لحفظ الجلسة واستعادتها (IndexedDB، واحتياطي localStorage عند التعطل، وترحيل الصيغة القديمة).
 - `activity.js`: سجل النشاط المحلي (أحداث حقيقية فقط).
 - `app-core.js` ← `app-data.js` ← `app-player.js` ← `app-text.js` ← `app-search.js` ← `app-offline.js` ← `app-ui.js` ← `app-boot.js`: الشيفرة الرئيسية مقسّمة حسب المهام. الترتيب مهم: ملف البدء يأتي أخيراً لأنه ينفّذ أوامر التحميل.
-- `platform.js` و`platform-api.js`: الأقسام الصوتية للمنصة (البث والمكتبة والسجلات) والجلب المتسامح.
+- `platform.js` و`platform-api.js`: الأقسام الصوتية للمنصة (البث والمكتبة والسجل) والجلب المتسامح.
 - `tests/browser_suite.py`: مجموعة اختبارات متصفح حقيقي (Chromium عبر Playwright). تُشغَّل بـ `python3 tests/browser_suite.py http://localhost:8000/index.html` بعد `python3 -m http.server 8000`. كل نقاط الشبكة الخارجية محاكاة، ولا تحتاج اتصالاً بالإنترنت.
 - `tools/check.mjs`: فحص ثابت للملفات والإصدارات والترجمات والمعرّفات.

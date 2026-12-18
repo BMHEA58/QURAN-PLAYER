@@ -331,7 +331,7 @@
     }
   }
 
-  /* ---------- السجلات: أحداث حقيقية مخزّنة على الجهاز فقط ---------- */
+  /* ---------- السجل: أحداث حقيقية مخزّنة على الجهاز فقط ---------- */
   function renderRecords() {
     const s = Activity.stats();
     $('recStats').replaceChildren(...[
@@ -452,16 +452,45 @@
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
+    document.querySelectorAll('.drawer-item').forEach(item => {
+      if (item.dataset.go === view) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
     document.querySelectorAll('[data-platform-panel]').forEach(panel => {
       panel.hidden = panel.dataset.platformPanel !== view;
     });
-    const headings = { live: 'محطات البث المباشر', tafsir: 'تفسير القرآن الكريم', stories: 'قصص الأنبياء', lessons: 'الدروس', library: 'المكتبة الصوتية', records: 'السجلات' };
+    const headings = { live: 'محطات البث المباشر', tafsir: 'تفسير القرآن الكريم', stories: 'قصص الأنبياء', lessons: 'الدروس', library: 'المكتبة الصوتية', records: 'السجل' };
     if (!quran) $('platformHeading').textContent = t(headings[view]);
     // يُعدّ القسم محمّلاً بعد نجاح الجلب فقط، فيُعاد المحاولة عند العودة إليه إن فشل
     if (!quran && !state.loaded.has(view) && loaders[view]) loaders[view]();
     if (view === 'records') renderRecords();
   }
 
+  /* ---------- قائمة الهاتف الجانبية: تحل محل شريط التبويبات على الشاشات الصغيرة ---------- */
+  const drawer = $('drawer'), drawerOverlay = $('drawerOverlay'), menuBtn = $('menuBtn');
+  function openDrawer() {
+    drawer.classList.add('open');
+    drawerOverlay.classList.add('open');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    $('drawerClose').focus();
+  }
+  function closeDrawer(restoreFocus = true) {
+    if (!drawer.classList.contains('open')) return;
+    drawer.classList.remove('open');
+    drawerOverlay.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) menuBtn.focus();
+  }
+  menuBtn.addEventListener('click', openDrawer);
+  $('drawerClose').addEventListener('click', () => closeDrawer());
+  drawerOverlay.addEventListener('click', () => closeDrawer(false));
+  document.querySelectorAll('.drawer-item').forEach(item => item.addEventListener('click', () => {
+    const view = item.dataset.go;
+    const tab = document.querySelector(`.platform-nav button[data-view="${view}"]`);
+    if (tab) tab.click(); // نفس مسار شريط التبويبات (showView)
+    closeDrawer(false);
+  }));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDrawer(); });
   document.querySelectorAll('.platform-tab').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
   document.querySelectorAll('[data-reload]').forEach(button => button.addEventListener('click', () => {
     const view = button.dataset.reload;

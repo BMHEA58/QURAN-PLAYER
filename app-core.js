@@ -2,7 +2,7 @@
 
 /* منصة المسلم — المرحلة 2: القرّاء والتشغيل */
 
-const APP_VERSION = 'V2.7.0'; // رقم إصدار التطبيق.
+const APP_VERSION = 'V2.8.0'; // رقم إصدار التطبيق.
 
 const API = 'https://www.mp3quran.net/api/v3';
 

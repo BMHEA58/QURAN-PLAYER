@@ -78,6 +78,10 @@ def new_page(p, mobile=False):
     pg.route('**/*', make_route(mp3))
     return b, pg, errors, mp3
 
+def goview(pg, view):
+    """ينتقل إلى قسم عبر مسار شريط التبويبات نفسه (يعمل حتى حين يكون الشريط مخفياً على الهاتف)."""
+    pg.evaluate("v => document.querySelector('.platform-nav button[data-view=\"' + v + '\"]').click()", view)
+
 def wait_reciters(pg):
     pg.wait_for_function("document.getElementById('reciterInput') && !document.getElementById('reciterInput').disabled", timeout=8000)
 
@@ -90,7 +94,7 @@ def run():
             tabs = pg.evaluate("[...document.querySelectorAll('.platform-nav button')].map(b=>b.dataset.view)")
             check(f'{tag}: الأقسام السبعة موجودة', tabs == ['quran', 'live', 'tafsir', 'stories', 'lessons', 'library', 'records'], tabs)
             for v in ['live', 'tafsir', 'stories', 'lessons', 'library', 'records', 'quran']:
-                pg.locator(f'.platform-nav button[data-view="{v}"]').click(); pg.wait_for_timeout(250)
+                goview(pg, v); pg.wait_for_timeout(250)
             over = pg.evaluate("""(()=>{const W=innerWidth;const bad=[];document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;const r=e.getBoundingClientRect();if(r.width>1&&(r.right>W+2||r.left<-2)&&!e.closest('.platform-nav,.combo ul,.seg,.sr-list,.dl-list'))bad.push(e.className.toString().slice(0,30)||e.tagName)});return [...new Set(bad)].slice(0,5)})()""")
             check(f'{tag}: لا عناصر خارج الشاشة', not over, over)
             check(f'{tag}: لا تمرير أفقي للصفحة', not pg.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
@@ -121,7 +125,7 @@ def run():
         pg.locator('#reciterList li[data-i]').first.click(); pg.wait_for_timeout(300)
         pg.select_option('#surahSelect', index=1); pg.wait_for_timeout(200)
         pg.evaluate("document.getElementById('playBtn').click()"); pg.wait_for_timeout(700)
-        pg.locator('.platform-nav button[data-view="live"]').click(); pg.wait_for_timeout(500)
+        goview(pg, 'live'); pg.wait_for_timeout(500)
         pg.locator('#liveGrid .station').first.locator('button:has-text("استمع")').click(); pg.wait_for_timeout(800)
         check('البث: المالك صار المنصة', pg.evaluate("PlayerCore.owner()") == 'platform')
         check('البث: موضع التلاوة محفوظ عند التسليم', pg.evaluate("!!PlayerCore.parked('quran')"))
@@ -162,6 +166,28 @@ def run():
         check('الاحتياطي: الجلسة تُحفظ في الاحتياطي عند تعطّل IndexedDB', pg.evaluate("!!localStorage.getItem('qp:session:fallback')"))
         b.close()
 
+        # --- T4d: قائمة الهاتف الجانبية وتسمية "السجل" ---
+        b, pg, errs, mp3 = new_page(p, True)
+        pg.goto(BASE); pg.wait_for_timeout(800)
+        check('القائمة (هاتف): زر القائمة ظاهر', pg.evaluate("getComputedStyle(document.getElementById('menuBtn')).display") != 'none')
+        check('القائمة (هاتف): شريط التبويبات مخفي', pg.evaluate("getComputedStyle(document.querySelector('.platform-nav')).display") == 'none')
+        pg.click('#menuBtn'); pg.wait_for_timeout(400)
+        check('القائمة (هاتف): تُفتح من الزر', pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
+        check('القائمة (هاتف): تحتوي الصفحات السبع', pg.evaluate("document.querySelectorAll('.drawer-item').length") == 7)
+        pg.locator('.drawer-item[data-go="records"]').click(); pg.wait_for_timeout(500)
+        check('القائمة (هاتف): اختيار صفحة يفتحها', pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'records')
+        check('القائمة (هاتف): تُغلق بعد الاختيار', not pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
+        pg.click('#menuBtn'); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        check('القائمة (هاتف): تُغلق بمفتاح Escape', not pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
+        check('القائمة (هاتف): الصفحة الحالية معلَّمة', pg.evaluate("document.querySelector('.drawer-item[data-go=\"records\"]').getAttribute('aria-current')") == 'page')
+        check('السجل: التسمية الجديدة على الصفحة', 'السجل' in (pg.locator('.drawer-item[data-go="records"]').text_content() or '') and 'السجلات' not in pg.content())
+        b.close()
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); pg.wait_for_timeout(800)
+        check('القائمة (حاسوب): زر القائمة مخفي', pg.evaluate("getComputedStyle(document.getElementById('menuBtn')).display") == 'none')
+        check('القائمة (حاسوب): شريط التبويبات ظاهر', pg.evaluate("getComputedStyle(document.querySelector('.platform-nav')).display") != 'none')
+        b.close()
+
         # --- T5: البحث في الآيات ---
         b, pg, errs, mp3 = new_page(p, False)
         pg.goto(BASE); pg.wait_for_timeout(800)
@@ -174,7 +200,7 @@ def run():
         # --- T6: حالة البث الحقيقية ---
         b, pg, errs, mp3 = new_page(p, True)
         pg.goto(BASE); pg.wait_for_timeout(800)
-        pg.locator('.platform-nav button[data-view="live"]').click(); pg.wait_for_timeout(600)
+        goview(pg, 'live'); pg.wait_for_timeout(600)
         before = pg.evaluate("[...document.querySelectorAll('.station-status')].map(e=>e.dataset.state)")
         check('البث: الحالة غير مؤكدة قبل الفحص', before == ['unknown', 'unknown'], before)
         btns = pg.locator('.station-actions button:has-text("تحقق")')

@@ -188,6 +188,44 @@ def run():
         check('القائمة (حاسوب): شريط التبويبات ظاهر', pg.evaluate("getComputedStyle(document.querySelector('.platform-nav')).display") != 'none')
         b.close()
 
+        # --- T4e: القوالب الثلاثة والتباين المقاس فعلياً ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); pg.wait_for_timeout(700)
+        def luminance_js():
+            return """(hex=>{const c=hex.match(/\\d+/g).map(Number).map(v=>v/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]})"""
+        def contrast(fg, bg):
+            return pg.evaluate("([f,b])=>{const L=(s)=>{const c=s.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]};const a=L(f),b2=L(b);return (Math.max(a,b2)+0.05)/(Math.min(a,b2)+0.05)}", [fg, bg])
+        results = {}
+        for theme in ['paper', 'green', 'ink']:
+            pg.evaluate("t => { document.documentElement.dataset.theme = t; }", theme); pg.wait_for_timeout(120)
+            vars_ = pg.evaluate("(()=>{const s=getComputedStyle(document.documentElement);return {ink:s.getPropertyValue('--ink').trim(),text:s.getPropertyValue('--text').trim(),gold:s.getPropertyValue('--gold').trim(),onA:s.getPropertyValue('--on-accent').trim(),mute:s.getPropertyValue('--mute').trim()}})()")
+            # الألوان المعرّفة بـ hex: نحوّلها إلى rgb في المتصفح
+            rgb = pg.evaluate("(vals)=>{const d=document.createElement('div');document.body.append(d);const out={};for(const k in vals){d.style.color=vals[k];out[k]=getComputedStyle(d).color}d.remove();return out}", vars_)
+            results[theme] = {'text/bg': contrast(rgb['text'], rgb['ink']), 'button': contrast(rgb['onA'], rgb['gold']), 'muted/bg': contrast(rgb['mute'], rgb['ink'])}
+            check(f'القالب {theme}: نص الصفحة واضح (≥ 7)', results[theme]['text/bg'] >= 7, round(results[theme]['text/bg'],2))
+            check(f'القالب {theme}: نص الزر واضح (≥ 4.5)', results[theme]['button'] >= 4.5, round(results[theme]['button'],2))
+            check(f'القالب {theme}: النص الثانوي واضح (≥ 4.5)', results[theme]['muted/bg'] >= 4.5, round(results[theme]['muted/bg'],2))
+        pg.locator('#menuBtn').click() if False else None
+        pg.evaluate("localStorage.setItem('qp:theme','green')"); pg.reload(); pg.wait_for_timeout(600)
+        check('المظهر: الاختيار المحفوظ يُستعاد بعد إعادة التحميل', pg.evaluate("document.documentElement.dataset.theme") == 'green')
+        check('المظهر: لا أخطاء صفحة', not errs, errs)
+        b.close()
+
+        # --- T4f: الخط العربي المحمّل وأرقام السجل الغربية ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); pg.wait_for_timeout(1200)
+        check('الخط: IBM Plex Sans Arabic محمّل فعلياً', pg.evaluate("document.fonts.check('16px \"IBM Plex Sans Arabic\"')") is True)
+        loaded_weights = pg.evaluate("async () => { const r = await Promise.all([400,500,700].map(w => document.fonts.load(w + \" 16px 'IBM Plex Sans Arabic'\"))); return r.every(a => a.length > 0); }")
+        check('الخط: الأوزان الثلاثة قابلة للتحميل', loaded_weights is True)
+        pg.evaluate("localStorage.setItem('qp:activity', JSON.stringify([{type:'quran',title:'البقرة',sub:'ماهر',ref:2,t:1}]))")
+        pg.goto(BASE); pg.wait_for_timeout(800)
+        goview(pg,'records'); pg.wait_for_timeout(300)
+        stats=pg.evaluate("[...document.querySelectorAll('#recStats strong')].map(e=>e.textContent)")
+        check('السجل: الإحصاءات بأرقام غربية', stats == ['1','1','1','0'], stats)
+        check('الخط: لا أخطاء صفحة', not errs, errs)
+        pg.evaluate("localStorage.removeItem('qp:activity')")
+        b.close()
+
         # --- T5: البحث في الآيات ---
         b, pg, errs, mp3 = new_page(p, False)
         pg.goto(BASE); pg.wait_for_timeout(800)

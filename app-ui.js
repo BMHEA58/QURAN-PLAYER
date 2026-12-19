@@ -109,3 +109,16 @@ async function refreshLanguage() {
   const s = state.surah && state.suwar.get(state.surah);
   if (s) { renderedKey = null; showNow(state.reciter, s); } // يعيد رسم النص والترجمة بلغة الواجهة
 }
+
+/* ---------- المظهر: تلقائي (حسب الجهاز) أو أحد القوالب الثلاثة ---------- */
+const THEMES = ['auto', 'paper', 'green', 'ink'];
+function applyTheme(name) {
+  const value = THEMES.includes(name) ? name : 'auto';
+  document.documentElement.dataset.theme = value;
+  try { localStorage.setItem('qp:theme', value); } catch { /* تجاهل */ }
+  const select = document.getElementById('themeSelect');
+  if (select) select.value = value;
+}
+document.getElementById('themeSelect').addEventListener('change', event => applyTheme(event.target.value));
+applyTheme(document.documentElement.dataset.theme || 'auto');
+

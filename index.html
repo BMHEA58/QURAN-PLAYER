@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="google-site-verification" content="mtp1mjycXndoP3xPIeF1MKorVXp-sZUxdy3Tl4AJYmM" />
+<script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('qp:theme')||'auto'}catch(e){document.documentElement.dataset.theme='auto'}})();</script>
 <script>(function(){try{var l=localStorage.getItem('qp:lang')||'ar';if(l==='en'||l==='fr'){var d=document.documentElement;d.lang=l;d.dir='ltr'}}catch(e){}})();</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WZW4NJM8"></script>
 <script>
@@ -11,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1530">
-<meta name="app-version" content="V2.8.0">
+<meta name="app-version" content="V2.9.2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="منصة المسلم">
@@ -24,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" crossorigin>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="platform.css">
 </head>
@@ -79,6 +82,15 @@
       <button class="drawer-item" type="button" data-go="library"><svg class="ico" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n>المكتبة الصوتية</span></button>
       <button class="drawer-item" type="button" data-go="records"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n>السجل</span></button>
   </nav>
+  <div class="drawer-foot">
+    <label for="themeSelect" data-i18n>المظهر</label>
+    <select id="themeSelect" aria-label="المظهر" data-i18n-attr="aria-label">
+      <option value="auto" data-i18n>تلقائي حسب الجهاز</option>
+      <option value="paper" data-i18n>الورق</option>
+      <option value="green" data-i18n>الليل الأخضر</option>
+      <option value="ink" data-i18n>الحبر</option>
+    </select>
+  </div>
 </aside>
 
 

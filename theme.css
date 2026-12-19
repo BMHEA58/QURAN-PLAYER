@@ -1,0 +1,59 @@
+/* الخط العربي للواجهة: IBM Plex Sans Arabic (ترخيص SIL OFL) */
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2")}
+/* أعلى أولوية من :root في style.css حتى يُستعمل الخط فعلاً */
+html[data-theme]{--ui:"IBM Plex Sans Arabic",system-ui,sans-serif}
+
+/* الألوان والقوالب الجاهزة: ملف واحد للمرجع.
+   كل قالب لونان (الخلفية والنص) + مميز واحد + لون ثانوي للنص.
+   الأسماء نفسها المستعملة في style.css (--ink, --deep, --lift, --gold, --text, --mute, --line)
+   فيتغيّر التنسيق كله بتغيير هذا الملف فقط.
+   التباين مقاس بمعيار WCAG: نص الأزرار 5.4 أو أكثر، والنص الرئيسي 10 أو أكثر. */
+
+/* قالب الورق (نهاري) */
+html[data-theme="paper"] {
+  color-scheme: light;
+  --ink: #F4EFE4;       /* الخلفية */
+  --deep: #FBF8F1;      /* السطح: الشريط والبطاقات */
+  --lift: #EDE6D6;      /* حالة التمرير والتحديد */
+  --gold: #8A4F22;      /* المميز: الزر الرئيسي والمؤشرات */
+  --text: #1E3A32;      /* النص الرئيسي */
+  --mute: #5B6B63;      /* النص الثانوي */
+  --line: rgba(30,58,50,.18);
+  --on-accent: #F4EFE4; /* النص فوق المميز */
+}
+
+/* قالب الليل الأخضر (داكن) */
+html[data-theme="green"] {
+  color-scheme: dark;
+  --ink: #1E3A32;
+  --deep: #25473D;
+  --lift: #2E5548;
+  --gold: #D4A373;
+  --text: #F4EFE4;
+  --mute: #A9B8AF;
+  --line: rgba(212,163,115,.28);
+  --on-accent: #1E3A32;
+}
+
+/* قالب الحبر (داكن محايد) */
+html[data-theme="ink"] {
+  color-scheme: dark;
+  --ink: #1A1B1E;
+  --deep: #222327;
+  --lift: #2C2E33;
+  --gold: #B8875A;
+  --text: #ECE7DA;
+  --mute: #A3A09A;
+  --line: rgba(184,135,90,.28);
+  --on-accent: #1A1B1E;
+}
+
+/* تلقائي: يتبع إعداد الجهاز */
+@media (prefers-color-scheme: light) {
+  html[data-theme="auto"], html:not([data-theme]) { color-scheme: light; --ink:#F4EFE4; --deep:#FBF8F1; --lift:#EDE6D6; --gold:#8A4F22; --text:#1E3A32; --mute:#5B6B63; --line:rgba(30,58,50,.18); --on-accent:#F4EFE4; }
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"], html:not([data-theme]) { color-scheme: dark; --ink:#1E3A32; --deep:#25473D; --lift:#2E5548; --gold:#D4A373; --text:#F4EFE4; --mute:#A9B8AF; --line:rgba(212,163,115,.28); --on-accent:#1E3A32; }
+}

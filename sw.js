@@ -5,7 +5,7 @@
    - الخطوط: من الذاكرة مع تحديث خلفي
    - الصوت: لا يعترضه هذا الملف (يُدار في المرحلة 6 عبر التنزيل الصريح) */
 
-const VERSION = 'V2.8.0';
+const VERSION = 'V2.9.2';
 const SHELL = `qp-shell-${VERSION}`;
 const API = 'quran-api-v1';
 const FONTS = 'qp-fonts-v1';
@@ -14,7 +14,7 @@ const KEEP = [SHELL, API, FONTS, IMAGES, 'quran-audio-v1'];
 const NET_TIMEOUT = 4000; // بعدها نستخدم النسخة المحفوظة إن وُجدت (اتصال بطيء)
 
 const SHELL_FILES = [
-  './', 'index.html', 'style.css', 'platform.css', 'player-core.js', 'activity.js', 'platform-api.js', 'platform.js', 'library-index.json', 'session.js', 'app-core.js', 'app-data.js', 'app-player.js', 'app-text.js', 'app-search.js', 'app-offline.js', 'app-ui.js', 'app-boot.js', 'i18n.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
+  './', 'index.html', 'theme.css', 'style.css', 'fonts/IBMPlexSansArabic-Regular.woff2', 'fonts/IBMPlexSansArabic-Medium.woff2', 'fonts/IBMPlexSansArabic-Bold.woff2', 'platform.css', 'player-core.js', 'activity.js', 'platform-api.js', 'platform.js', 'library-index.json', 'session.js', 'app-core.js', 'app-data.js', 'app-player.js', 'app-text.js', 'app-search.js', 'app-offline.js', 'app-ui.js', 'app-boot.js', 'i18n.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
   'icons/icon-32.png', 'icons/icon-72.png', 'icons/icon-96.png', 'icons/icon-128.png',
   'icons/icon-144.png', 'icons/icon-152.png', 'icons/icon-192.png', 'icons/icon-384.png',
   'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'

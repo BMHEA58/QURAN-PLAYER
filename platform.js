@@ -341,7 +341,7 @@
       const box = document.createElement('div');
       box.className = 'stat';
       const num = document.createElement('strong');
-      num.textContent = I18n.num(n);
+      num.textContent = String(n); // أرقام غربية (0، 1، 2) في الإحصاءات
       const small = document.createElement('small');
       small.textContent = label;
       box.append(num, small);

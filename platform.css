@@ -73,3 +73,7 @@
   .platform-nav{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+
+.drawer-foot{margin-top:auto;padding:1rem 1.1rem;border-top:1px solid var(--line);display:grid;gap:.5rem}
+.drawer-foot label{color:var(--mute);font-size:.9rem}
+.drawer-foot select{min-height:2.6rem;border:1px solid var(--line);border-radius:var(--radius, 10px);background:var(--deep);color:var(--text);padding:0 .6rem;font:inherit}

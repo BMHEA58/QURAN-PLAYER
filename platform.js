@@ -67,7 +67,7 @@
       } catch (error) {
         if (url) URL.revokeObjectURL(url);
         toast(t('تعذّر تصدير المفضلة.'));
-        console.error('[qp] تعذّر تصدير المفضلة', error);
+        console.error('[qp] favorite export failed', error);
       }
     });
     importButton.addEventListener('click', () => fileInput.click());
@@ -93,7 +93,7 @@
         const code = error instanceof SyntaxError ? 'format' : error.code || 'read';
         const message = messages[code] || messages.read;
         toast(t(message, code === 'limit' ? { n: I18n.num(200) } : undefined));
-        console.error('[qp] تعذّر استيراد المفضلة', error);
+        console.error('[qp] favorite import failed', error);
       } finally {
         fileInput.value = '';
       }

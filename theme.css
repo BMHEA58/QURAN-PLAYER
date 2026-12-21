@@ -14,6 +14,7 @@ html[data-theme]{--ui:"IBM Plex Sans Arabic",system-ui,sans-serif}
 /* قالب الورق (نهاري) */
 html[data-theme="paper"] {
   color-scheme: light;
+  --zellij-line: rgba(138,79,34,.10);
   --ink: #F4EFE4;       /* الخلفية */
   --deep: #FBF8F1;      /* السطح: الشريط والبطاقات */
   --lift: #EDE6D6;      /* حالة التمرير والتحديد */
@@ -27,6 +28,7 @@ html[data-theme="paper"] {
 /* قالب الليل الأخضر (داكن) */
 html[data-theme="green"] {
   color-scheme: dark;
+  --zellij-line: rgba(212,163,115,.10);
   --ink: #1E3A32;
   --deep: #25473D;
   --lift: #2E5548;
@@ -40,6 +42,7 @@ html[data-theme="green"] {
 /* قالب الحبر (داكن محايد) */
 html[data-theme="ink"] {
   color-scheme: dark;
+  --zellij-line: rgba(184,135,90,.10);
   --ink: #1A1B1E;
   --deep: #222327;
   --lift: #2C2E33;
@@ -52,8 +55,8 @@ html[data-theme="ink"] {
 
 /* تلقائي: يتبع إعداد الجهاز */
 @media (prefers-color-scheme: light) {
-  html[data-theme="auto"], html:not([data-theme]) { color-scheme: light; --ink:#F4EFE4; --deep:#FBF8F1; --lift:#EDE6D6; --gold:#8A4F22; --text:#1E3A32; --mute:#5B6B63; --line:rgba(30,58,50,.18); --on-accent:#F4EFE4; }
+  html[data-theme="auto"], html:not([data-theme]) { color-scheme: light; --ink:#F4EFE4; --deep:#FBF8F1; --lift:#EDE6D6; --gold:#8A4F22; --text:#1E3A32; --mute:#5B6B63; --line:rgba(30,58,50,.18); --on-accent:#F4EFE4; --zellij-line:rgba(138,79,34,.10); }
 }
 @media (prefers-color-scheme: dark) {
-  html[data-theme="auto"], html:not([data-theme]) { color-scheme: dark; --ink:#1E3A32; --deep:#25473D; --lift:#2E5548; --gold:#D4A373; --text:#F4EFE4; --mute:#A9B8AF; --line:rgba(212,163,115,.28); --on-accent:#1E3A32; }
+  html[data-theme="auto"], html:not([data-theme]) { color-scheme: dark; --ink:#1E3A32; --deep:#25473D; --lift:#2E5548; --gold:#D4A373; --text:#F4EFE4; --mute:#A9B8AF; --line:rgba(212,163,115,.28); --on-accent:#1E3A32; --zellij-line:rgba(212,163,115,.10); }
 }

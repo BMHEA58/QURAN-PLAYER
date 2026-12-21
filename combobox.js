@@ -4,9 +4,37 @@
 const normalizeAr = s => String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '')
   .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
 
-function Combobox(input, list, { onSelect, emptyText = 'لا نتائج' } = {}) {
-  let items = [], shown = [], active = -1, value = null, isOpen = false, typed = false;
+function Combobox(input, list, {
+  onSelect, emptyText = 'لا نتائج', isFavorite, onFavorite,
+  favoriteLabel = () => 'أضف إلى المفضلة',
+  unfavoriteLabel = () => 'إزالة من المفضلة'
+} = {}) {
+  let items = [], shown = [], active = -1, value = null, isOpen = false, typed = false, skipOpenOnFocus = false;
   const labelOf = v => { const it = items.find(i => i.value === v); return it ? it.label : ''; };
+
+  function syncFavoriteButton(button, v) {
+    const saved = !!isFavorite(v);
+    const label = saved ? unfavoriteLabel() : favoriteLabel();
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+
+  function makeFavoriteButton(it) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'combo-favorite';
+    button.dataset.favorite = '';
+    syncFavoriteButton(button, it.value);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('ico');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#i-star');
+    svg.append(use);
+    button.append(svg);
+    return button;
+  }
 
   function setActive(i, scroll) {
     const rows = list.children;
@@ -37,7 +65,15 @@ function Combobox(input, list, { onSelect, emptyText = 'لا نتائج' } = {})
       li.dataset.i = i;
       li.setAttribute('role', 'option');
       if (it.value === value) li.setAttribute('aria-selected', 'true');
-      li.textContent = it.label;
+      if (typeof isFavorite === 'function' && typeof onFavorite === 'function') {
+        li.classList.add('has-favorite');
+        const label = document.createElement('span');
+        label.className = 'combo-option-label';
+        label.textContent = it.label;
+        li.append(label, makeFavoriteButton(it));
+      } else {
+        li.textContent = it.label;
+      }
       frag.append(li);
     });
     if (!shown.length) {
@@ -79,7 +115,14 @@ function Combobox(input, list, { onSelect, emptyText = 'لا نتائج' } = {})
     if (onSelect) onSelect(it.value);
   }
 
-  input.addEventListener('focus', () => { open(); if (input.select) input.select(); });
+  input.addEventListener('focus', () => {
+    if (skipOpenOnFocus) {
+      skipOpenOnFocus = false;
+      return;
+    }
+    open();
+    if (input.select) input.select();
+  });
   input.addEventListener('click', open);
   input.addEventListener('input', () => {
     if (!isOpen) open();
@@ -98,9 +141,35 @@ function Combobox(input, list, { onSelect, emptyText = 'لا نتائج' } = {})
       if (isOpen) { e.preventDefault(); close(true); }
     }
   });
-  input.addEventListener('blur', () => close(true));
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (!list.contains(document.activeElement)) close(true);
+    }, 0);
+  });
+  list.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !isOpen) return;
+    e.preventDefault();
+    close(true);
+    skipOpenOnFocus = true;
+    input.focus();
+  });
+  list.addEventListener('focusout', e => {
+    const next = e.relatedTarget || document.activeElement;
+    if (next !== input && !list.contains(next)) close(true);
+  });
   list.addEventListener('mousedown', e => e.preventDefault()); // لا نفقد التركيز قبل اختيار العنصر
   list.addEventListener('click', e => {
+    const favorite = e.target.closest && e.target.closest('button[data-favorite]');
+    if (favorite) {
+      e.preventDefault();
+      const li = favorite.closest('li[data-i]');
+      const it = li && shown[+li.dataset.i];
+      if (it) {
+        onFavorite(it.value);
+        syncFavoriteButton(favorite, it.value);
+      }
+      return;
+    }
     const li = e.target.closest && e.target.closest('li[data-i]');
     if (li) choose(+li.dataset.i);
   });

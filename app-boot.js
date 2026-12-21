@@ -116,12 +116,16 @@ el.repeat.addEventListener('click', () => { setRepeat(!audio.loop); saveSession(
 
 ['wheel', 'touchmove'].forEach(ev => el.reader.addEventListener(ev, () => { lastUserScroll = Date.now(); }, { passive: true }));
 
-el.trans.addEventListener('change', () => { saveSession(); if (el.trans.checked && state.surah) showTranslation(state.surah, textToken); });
-
-$('translationLanguage').addEventListener('change', () => { saveSession(); if (el.trans.checked && state.surah) showTranslation(state.surah, textToken); });
+el.trans.addEventListener('change', () => {
+  saveSession();
+  el.reader.closest('.app').classList.toggle('translations-on', el.trans.value !== 'off');
+  if (el.trans.value !== 'off' && state.surah) showTranslation(state.surah, textToken);
+  else if (state.surah) { textToken++; renderText(state.surah); }
+});
 
 el.riwaya.addEventListener('change', () => {
   saveSession();
+  updateNowRiwaya();
   if (state.surah) { renderedKey = null; renderText(state.surah); prepareTimeline(state.surah); }
 });
 
@@ -132,6 +136,7 @@ $('searchClose').addEventListener('click', () => el.searchDialog.close());
 $('searchInput').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 150); });
 
 addEventListener('pagehide', saveSession);
+addEventListener('pagehide', () => PlayerCore.saveNavigation());
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveSession(); });
 
@@ -215,13 +220,22 @@ el.langBtn.addEventListener('click', () => {
   el.langBtn.setAttribute('aria-expanded', String(opening));
 });
 
+$('themeBtn').addEventListener('click', () => {
+  const menu = $('themeMenu');
+  const opening = menu.hidden;
+  if (opening) buildThemeMenu();
+  menu.hidden = !opening;
+  $('themeBtn').setAttribute('aria-expanded', String(opening));
+});
+
 document.addEventListener('pointerdown', e => { // النقر خارج القائمة أو اللوحة يغلقها
   if (!e.target.closest) return;
   if (!$('langMenu').hidden && !e.target.closest('#langMenu, #langBtn')) closeLangMenu();
+  if (!$('themeMenu').hidden && !e.target.closest('#themeMenu, #themeBtn')) closeThemeMenu();
   if (!$('fontPanel').hidden && !e.target.closest('#fontPanel, #fontBtn')) closeFontPanel();
 });
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLangMenu(); closeFontPanel(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLangMenu(); closeThemeMenu(); closeFontPanel(); } });
 
 I18n.onChange(refreshLanguage);
 

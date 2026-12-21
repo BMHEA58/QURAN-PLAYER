@@ -84,13 +84,35 @@ function buildLangMenu() {
   }));
 }
 
+function closeThemeMenu() {
+  $('themeMenu').hidden = true;
+  $('themeBtn').setAttribute('aria-expanded', 'false');
+}
+
+function buildThemeMenu() {
+  const select = $('themeSelect');
+  $('themeMenu').replaceChildren(...Array.from(select.options, option => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'menuitemradio');
+    b.setAttribute('aria-checked', String(option.value === select.value));
+    b.textContent = option.textContent;
+    b.addEventListener('click', () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      closeThemeMenu();
+    });
+    return b;
+  }));
+}
+
 // لا نعطّل إيماءات التكبير؛ احتراماً لإعدادات إمكانية الوصول في نظام التشغيل والمتصفح.
 
 // نصوص الحالة الأولى (قبل اختيار سورة) بلغة الواجهة
 
 function idleTexts() {
   if (state.surah) return;
-  document.title = _('منصة المسلم');
+  document.title = window.QuranPlatform ? window.QuranPlatform.pageTitle() : _('منصة المسلم');
   el.title.textContent = _('اختر سورة');
   el.info.textContent = _('اختر قارئاً وسورة للبدء');
   const note = el.ayahs.querySelector('.note');
@@ -121,4 +143,48 @@ function applyTheme(name) {
 }
 document.getElementById('themeSelect').addEventListener('change', event => applyTheme(event.target.value));
 applyTheme(document.documentElement.dataset.theme || 'auto');
+
+/* ---------- المفضلة داخل مشغل القرآن ---------- */
+function refreshFavBtn() {
+  const btn = document.getElementById('favBtn');
+  if (!btn || !state.reciter) return;
+  const on = state.surah ? Favorites.hasSurah(state.reciter.server, state.surah) : Favorites.hasReciter(state.reciter.server);
+  btn.setAttribute('aria-pressed', String(on));
+  const label = on ? _('إزالة من المفضلة') : _('أضف إلى المفضلة');
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+}
+document.getElementById('favBtn').addEventListener('click', () => {
+  if (!state.reciter) return toast(_('اختر قارئاً أولاً.'));
+  if (state.surah) {
+    const su = state.suwar.get(state.surah);
+    Favorites.toggleSurah({ server: state.reciter.server, id: state.surah, title: su ? su.name : '', reciter: state.reciter.name });
+  } else {
+    Favorites.toggleReciter({ server: state.reciter.server, name: state.reciter.name });
+  }
+  refreshFavBtn();
+  document.dispatchEvent(new CustomEvent('qp:favorites-changed'));
+});
+// أحداث من صفحات السجل والمفضلة إلى مشغل القرآن
+document.addEventListener('qp:replay', e => {
+  const { sub, ref } = e.detail || {};
+  const i = state.reciters.findIndex(r => r.name === sub);
+  if (i < 0) return toast(_('تعذّر العثور على القارئ في القائمة.'));
+  selectReciter(i);
+  if (!state.avail.has(+ref)) return toast(_('هذه السورة غير متاحة لهذا القارئ. اختر سورة أخرى.'));
+  load(+ref, true);
+});
+document.addEventListener('qp:play-favorite', e => {
+  const { server, id } = e.detail || {};
+  const i = state.reciters.findIndex(r => r.server === server);
+  if (i < 0) return toast(_('تعذّر العثور على القارئ في القائمة.'));
+  selectReciter(i);
+  if (!state.avail.has(+id)) return toast(_('هذه السورة غير متاحة لهذا القارئ. اختر سورة أخرى.'));
+  load(+id, true);
+});
+document.addEventListener('qp:select-reciter', e => {
+  const i = state.reciters.findIndex(r => r.server === (e.detail || {}).server);
+  if (i >= 0) selectReciter(i); else toast(_('تعذّر العثور على القارئ في القائمة.'));
+});
+document.addEventListener('qp:favorites-changed', refreshFavBtn);
 

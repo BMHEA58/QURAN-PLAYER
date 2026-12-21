@@ -13,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1530">
-<meta name="app-version" content="V2.9.2">
+<meta name="app-version" content="V2.12.31">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="منصة المسلم">
@@ -28,9 +28,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" crossorigin>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="platform.css">
+<link rel="stylesheet" href="platform.css?v=V2.12.31">
 </head>
-<body>
+<body data-page="home">
 
 <svg hidden xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -38,7 +38,7 @@
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm5 16H7v-2h10v2zm-6.7-4L7 10.7l1.4-1.4 1.9 1.9 5.3-5.3L17 7.3 10.3 14z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></g></symbol>
+  <symbol id="i-language" viewBox="0 0 24 24"><text x="12" y="17.5" text-anchor="middle" fill="currentColor" font-family="inherit" font-size="17" font-weight="700">ع</text></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></symbol>
@@ -48,6 +48,8 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></symbol>
   <symbol id="i-library" viewBox="0 0 24 24"><path d="M3 4h3v16H3zm5 0h3v16H8zm5 2 3-1 4 14-3 1z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5l4 2-1 1.7-5-2.7V7z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zm3-12h7M7 11h7"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
@@ -59,54 +61,111 @@
 
   <header class="topbar">
     <div class="titlebar">
+      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false" data-i18n-attr="aria-label,title" title="القائمة"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <img class="logo" src="icons/icon-96.png" alt="" width="96" height="96">
       <h1 class="brand" data-i18n>منصة المسلم</h1>
-      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="القائمة" aria-controls="drawer" aria-expanded="false" data-i18n-attr="aria-label,title" title="القائمة"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <button id="installBtn" class="btn install" type="button" hidden><span data-i18n>تثبيت</span><span class="mid" data-i18n>التطبيق</span><span class="wide" data-i18n>على جهازك</span></button>
       <button id="searchBtn" class="icon-btn" type="button" aria-label="بحث في آيات القرآن الكريم" title="بحث في الآيات" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
-      <button id="langBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="اللغة" title="اللغة" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></button>
+      <div class="theme-picker">
+        <button id="themeBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu" aria-label="المظهر" title="المظهر" data-i18n-attr="aria-label,title"></button>
+        <select id="themeSelect" class="topbar-select" aria-label="المظهر" data-i18n-attr="aria-label" hidden>
+          <option value="auto" data-i18n>تلقائي</option>
+          <option value="paper" data-i18n>الورق</option>
+          <option value="green" data-i18n>الليل الأخضر</option>
+          <option value="ink" data-i18n>الحبر</option>
+        </select>
+        <div id="themeMenu" class="menu" role="menu" hidden></div>
+      </div>
+      <button id="langBtn" class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu" aria-label="اللغة" title="اللغة" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-language"/></svg></button>
       <div id="langMenu" class="menu" role="menu" hidden></div>
     </div>
 
-    <nav aria-label="أقسام المنصة" data-i18n-attr="aria-label" class="platform-nav" aria-label="أقسام المنصة"><button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button><button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button><button class="platform-tab" data-view="tafsir" type="button" data-i18n>تفسير القرآن</button><button class="platform-tab" data-view="stories" type="button" data-i18n>قصص الأنبياء</button><button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button><button class="platform-tab" data-view="library" type="button" data-i18n>المكتبة الصوتية</button><button class="platform-tab" data-view="records" type="button" data-i18n>السجل</button></nav>
+    <nav aria-label="أقسام المنصة" data-i18n-attr="aria-label" class="platform-nav" aria-label="أقسام المنصة"><button class="platform-tab" data-view="home" type="button" data-i18n>الرئيسية</button><button class="platform-tab active" data-view="quran" type="button" aria-current="page" data-i18n>القرآن الكريم</button><button class="platform-tab" data-view="live" type="button" data-i18n>البث المباشر</button><button class="platform-tab" data-view="tafsir" type="button" data-i18n>تفسير القرآن</button><button class="platform-tab" data-view="stories" type="button" data-i18n>قصص الأنبياء</button><button class="platform-tab" data-view="lessons" type="button" data-i18n>الدروس</button><button class="platform-tab" data-view="library" type="button" data-i18n>سجل المكتبة الصوتية</button><button class="platform-tab" data-view="favorites" type="button" data-i18n>المفضلة</button></nav>
   </header>
 <div id="drawerOverlay" class="drawer-overlay" aria-hidden="true"></div>
-<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="أقسام المنصة" data-i18n-attr="aria-label">
-  <div class="drawer-head"><strong data-i18n>منصة المسلم</strong><button id="drawerClose" class="icon-btn" type="button" aria-label="إغلاق القائمة" data-i18n-attr="aria-label"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<section id="drawer" class="drawer" role="complementary" aria-label="أقسام المنصة" data-i18n-attr="aria-label">
+  <div class="drawer-head">
+    <button id="drawerClose" class="icon-btn" type="button" aria-label="إغلاق القائمة" data-i18n-attr="aria-label"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
   <nav class="drawer-nav" aria-label="أقسام المنصة">
+      <button class="drawer-item" type="button" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n>الرئيسية</span></button>
       <button class="drawer-item" type="button" data-go="quran"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n>القرآن الكريم</span></button>
       <button class="drawer-item" type="button" data-go="live"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg><span data-i18n>البث المباشر</span></button>
       <button class="drawer-item" type="button" data-go="tafsir"><svg class="ico" aria-hidden="true"><use href="#i-scroll"/></svg><span data-i18n>تفسير القرآن</span></button>
       <button class="drawer-item" type="button" data-go="stories"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n>قصص الأنبياء</span></button>
       <button class="drawer-item" type="button" data-go="lessons"><svg class="ico" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n>الدروس</span></button>
-      <button class="drawer-item" type="button" data-go="library"><svg class="ico" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n>المكتبة الصوتية</span></button>
-      <button class="drawer-item" type="button" data-go="records"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n>السجل</span></button>
+      <button class="drawer-item" type="button" data-go="library"><svg class="ico" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n>سجل المكتبة الصوتية</span></button>
+      <button class="drawer-item" type="button" data-go="favorites"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n>المفضلة</span></button>
   </nav>
-  <div class="drawer-foot">
-    <label for="themeSelect" data-i18n>المظهر</label>
-    <select id="themeSelect" aria-label="المظهر" data-i18n-attr="aria-label">
-      <option value="auto" data-i18n>تلقائي حسب الجهاز</option>
-      <option value="paper" data-i18n>الورق</option>
-      <option value="green" data-i18n>الليل الأخضر</option>
-      <option value="ink" data-i18n>الحبر</option>
-    </select>
-  </div>
-</aside>
+</section>
 
 
   
 <section id="platformView" class="platform-view" hidden>
     
-<header class="platform-heading"><div><p class="platform-kicker" data-i18n>منصة صوتية إسلامية</p><h2 id="platformHeading" data-i18n>استمع وتعلّم</h2><p class="platform-intro" data-i18n>مصادر صوتية في واجهة موحّدة</p></div><span id="platformStatus" class="platform-status" role="status" aria-live="polite"></span></header>
+<header class="platform-heading"><div><h2 id="platformHeading" data-i18n>استمع وتعلّم</h2></div><div class="platform-heading-actions"><button id="liveReload" class="btn small" data-reload="live" type="button" data-i18n hidden>تحديث</button><span id="platformStatus" class="platform-status" role="status" aria-live="polite"></span></div></header>
+<section class="platform-panel home-panel" data-platform-panel="home" hidden>
+      <div class="platform-section-head"></div>
+      <div class="intro">
+        <p class="kicker" data-i18n>منصة صوتية إسلامية</p>
+        <h2 class="intro-title" data-i18n>تعريف بمنصة المسلم</h2>
+        <p class="intro-text" data-i18n>منصة مفتوحة لاستماع التلاوات والإذاعات والمحتوى الإسلامي. تعمل على الهاتف والحاسوب، ويمكن حفظ ما تحتاجه للاستماع دون إنترنت. بياناتك ومفضلاتك وسجلّك تبقى على جهازك ولا تُرسل إلى أي خادم.</p>
+      </div>
+      <div class="home-cards">
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-book" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>القرآن الكريم</h3><p data-i18n>استمع إلى التلاوات، واقرأ الآيات مع الترجمة، وتابع الآية الجارية.</p><button class="btn small" type="button" data-go="quran" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-radio" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>البث المباشر</h3><p data-i18n>استمع إلى إذاعات القرآن المباشرة، وتحقق من حالة كل محطة قبل التشغيل.</p><button class="btn small" type="button" data-go="live" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-open" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>تفسير القرآن الكريم</h3><p data-i18n>التفسير قيد التحقق من ترخيص إعادة الاستخدام قبل نشره.</p><button class="btn small" type="button" data-go="tafsir" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-scroll" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>قصص الأنبياء</h3><p data-i18n>القصص قيد التحقق من ترخيص إعادة الاستخدام قبل نشرها.</p><button class="btn small" type="button" data-go="stories" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-library" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>الدروس</h3><p data-i18n>ستتوفر الدروس قريباً بإذن الله.</p><button class="btn small" type="button" data-go="lessons" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-clock" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>سجل المكتبة الصوتية</h3><p data-i18n>ما استمعت إليه على هذا الجهاز، مع إعادة التشغيل بضغطة واحدة.</p><button class="btn small" type="button" data-go="library" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+        <article class="home-card">
+          <svg class="thumb" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><polygon class="pattern" points="48.0,4.0 56.4,27.7 79.1,16.9 68.3,39.6 92.0,48.0 68.3,56.4 79.1,79.1 56.4,68.3 48.0,92.0 39.6,68.3 16.9,79.1 27.7,56.4 4.0,48.0 27.7,39.6 16.9,16.9 39.6,27.7"/><use href="#i-star" x="28" y="28" width="40" height="40"/></svg>
+          <div class="home-card-body"><h3 data-i18n>المفضلة</h3><p data-i18n>التلاوات والقراء الذين اخترتهم، جاهزة للتشغيل السريع.</p><button class="btn small" type="button" data-go="favorites" data-i18n-attr="aria-label" aria-label="افتح الصفحة">افتح الصفحة</button></div>
+        </article>
+      </div>
+    </section>
 <section class="platform-panel" data-platform-panel="tafsir" hidden><div class="platform-section-head"></div><p class="platform-empty" data-i18n>التفسير قيد التحقق من ترخيص إعادة الاستخدام قبل نشره.</p></section>
 <section class="platform-panel" data-platform-panel="stories" hidden><div class="platform-section-head"></div><p class="platform-empty" data-i18n>قصص الأنبياء قيد التحقق من ترخيص إعادة الاستخدام قبل نشرها.</p></section>
-<section class="platform-panel" data-platform-panel="live" hidden><div class="platform-section-head"><button class="btn small" data-reload="live" type="button" data-i18n>تحديث</button></div><div id="liveGrid" class="media-grid" aria-live="polite"></div></section>
+<section class="platform-panel" id="livePanel" data-platform-panel="live" hidden><input id="radioSearch" type="search" placeholder="ابحث عن محطة إذاعية" aria-label="ابحث عن محطة إذاعية" data-i18n-attr="placeholder,aria-label" autocomplete="off"><div id="liveGrid" class="media-items" aria-live="polite"></div></section>
 <section class="platform-panel" data-platform-panel="lessons" hidden><div class="platform-section-head"></div><p class="platform-empty" data-i18n>هذه الميزة قيد التطوير، وستكون متاحة قريباً بإذن الله.</p></section>
 
-<section class="platform-panel" data-platform-panel="records" hidden><div class="platform-section-head"><button id="recClear" class="btn small" type="button" data-i18n>مسح السجل</button></div><p class="platform-empty" data-i18n>سجل النشاط محلي على جهازك ولا يُرسل إلى أي خادم.</p><div id="recStats" class="stat-grid"></div><div id="recList" class="media-items" aria-live="polite"></div></section>
-<section class="platform-panel" data-platform-panel="library" hidden><div class="platform-section-head"><button class="btn small" data-reload="library" type="button" data-i18n>تحديث</button></div><div class="seg" role="tablist"><button class="btn small active" type="button" data-libmode="recit" role="tab" data-i18n>التلاوات</button><button class="btn small" type="button" data-libmode="books" role="tab" data-i18n>الكتب</button></div>
-<div id="booksBox" class="media-items" aria-live="polite" hidden></div>
-<input id="librarySearch" type="search" placeholder="ابحث عن قارئ أو رواية…" aria-label="البحث في المكتبة الصوتية" data-i18n-attr="placeholder,aria-label"><div id="libraryGrid" class="media-grid" aria-live="polite"></div><div id="librarySurahs" class="media-items" aria-live="polite"></div></section>
+
+<section class="platform-panel" data-platform-panel="favorites" hidden>
+      <div class="seg favorites-tabs" role="tablist" aria-label="المفضلة" data-i18n-attr="aria-label">
+        <button id="favTabSurahs" class="btn small active" type="button" role="tab" aria-selected="true" aria-controls="favSurahs" data-favtab="surahs" data-i18n>التلاوات المفضلة</button>
+        <button id="favTabReciters" class="btn small" type="button" role="tab" aria-selected="false" aria-controls="favReciters" data-favtab="reciters" data-i18n>القراء المفضلون</button>
+        <button id="favTabRadios" class="btn small" type="button" role="tab" aria-selected="false" aria-controls="favRadios" data-favtab="radios" data-i18n>المحطات المفضلة</button>
+      </div>
+      <div id="favSurahs" class="media-items" aria-live="polite" role="tabpanel" aria-labelledby="favTabSurahs" data-favpanel="surahs"></div>
+      <div id="favReciters" class="media-items" aria-live="polite" role="tabpanel" aria-labelledby="favTabReciters" data-favpanel="reciters" hidden></div>
+      <div id="favRadios" class="media-items" aria-live="polite" role="tabpanel" aria-labelledby="favTabRadios" data-favpanel="radios" hidden></div>
+    </section>
+<section class="platform-panel" data-platform-panel="library" hidden>
+      <div class="seg" role="tablist" aria-label="أقسام سجل المكتبة الصوتية">
+        <button class="btn small active" type="button" role="tab" aria-selected="true" data-logtab="listen" data-i18n>الاستماع</button>
+        <button class="btn small" type="button" role="tab" aria-selected="false" data-logtab="radio" data-i18n>الإذاعة</button>
+        <button class="btn small" type="button" role="tab" aria-selected="false" data-logtab="video" data-i18n>الفيديو</button>
+      </div>
+      <div id="historyBox" class="media-items" aria-live="polite"></div>
+    </section>
 
 </section>
 
@@ -121,13 +180,13 @@
       <select id="surahSelect" aria-label="السورة" data-i18n-attr="aria-label"><option>اختر السورة</option></select>
       <button id="randomBtn" class="btn" type="button">
         <svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>
-        <span data-i18n>قارئ وسورة عشوائيان</span>
+        <span class="random-label" data-i18n>قارئ وسورة عشوائيان</span>
       </button>
-      <label class="toggle">
-        <input type="checkbox" id="translationToggle">
-        <span data-i18n>إظهار الترجمة</span>
-      </label>
-      <select id="translationLanguage" aria-label="لغة الترجمة" data-i18n-attr="aria-label"><option value="en" data-i18n>الإنجليزية</option><option value="fr" data-i18n>الفرنسية</option></select>
+      <select id="translationSelect" aria-label="الترجمة" data-i18n-attr="aria-label">
+        <option value="off" data-i18n>إخفاء الترجمة</option>
+        <option value="en" data-i18n>الترجمة الإنجليزية</option>
+        <option value="fr" data-i18n>الترجمة الفرنسية</option>
+      </select>
       <select id="riwayaSelect" aria-label="رواية النص" data-i18n-attr="aria-label">
         <option value="auto" data-i18n>رواية النص: تلقائي</option>
         <option value="hafs" data-i18n>حفص عن عاصم</option>
@@ -164,8 +223,7 @@
     <div class="now">
       <div class="avatar" id="avatar" aria-hidden="true"><span>ق</span></div>
       <div class="meta">
-        <div class="now-surah" id="nowSurah">اختر سورة</div>
-        <div class="now-reciter" id="nowReciter">اختر قارئاً</div>
+        <div class="now-title-line"><span class="now-reciter" id="nowReciter">اختر قارئاً</span><div class="now-title-details"><span class="now-surah" id="nowSurah">اختر سورة</span><span class="now-divider" aria-hidden="true">—</span><span class="now-riwaya" id="nowRiwaya"></span></div></div>
         <div class="now-credit" id="avatarCredit" hidden><a id="avatarLink" href="#" target="_blank" rel="noopener" data-i18n>الصورة: ويكيبيديا</a></div>
       </div>
       <button id="savedBtn" class="icon-btn" type="button" aria-label="السور المحفوظة للاستماع دون إنترنت" data-i18n-attr="aria-label"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg></button>
@@ -178,6 +236,7 @@
     </div>
 
     <div class="controls">
+      <button id="favBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="أضف إلى المفضلة" title="أضف إلى المفضلة" data-i18n-attr="aria-label,title"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></button>
       <button id="repeatBtn" class="icon-btn" type="button" aria-label="تكرار السورة" data-i18n-attr="aria-label" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></button>
       <button id="prevBtn" class="icon-btn" type="button" aria-label="السورة السابقة" data-i18n-attr="aria-label"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button>
       <button id="playBtn" class="icon-btn play" type="button" aria-label="تشغيل"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
@@ -253,6 +312,7 @@
 <script src="images.js"></script>
 <script src="player-core.js"></script>
 <script src="activity.js"></script>
+<script src="favorites.js"></script>
 <script src="platform-api.js"></script>
 <script src="platform.js"></script>
 <script src="app-core.js"></script>

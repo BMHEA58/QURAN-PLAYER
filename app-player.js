@@ -12,9 +12,16 @@ function surahTitle(s) {
   return /^سورة/.test(s.name) ? s.name : _('سورة {name}', { name: s.name });
 }
 
+function updateNowRiwaya() {
+  const label = RIWAYA_LABEL[effectiveRiwaya()];
+  el.nowRiwaya.textContent = state.surah && label ? _('نص {name}', { name: _(label) }) : '';
+}
+
 function showNow(r, s) {
+  refreshFavBtn();
   el.nowReciter.textContent = r ? r.name : _('اختر قارئاً');
-  el.nowSurah.textContent = s ? s.name : _('اختر سورة');
+  el.nowSurah.textContent = s ? surahTitle(s) : _('اختر سورة');
+  updateNowRiwaya();
   if (!s) return;
   el.title.textContent = surahTitle(s);
   el.info.textContent = [s.makki ? _('مكية') : _('مدنية'), _('ترتيبها {n}', { n: I18n.num(s.id) })].join(I18n.sep);
@@ -153,7 +160,7 @@ function sessionSnapshot() {
     surah: keep ? (loadedSession.surah || null) : state.surah,
     t: keep ? (loadedSession.t || 0) : (state.surah ? (pendingSeek || audio.currentTime) : 0),
     d: keep ? (loadedSession.d || 0) : d,
-    repeat: audio.loop, trans: el.trans.checked, riwaya: el.riwaya.value, fontScale,
+    repeat: audio.loop, trans: el.trans.value, riwaya: el.riwaya.value, fontScale,
     lang: I18n.lang, stamp: Date.now()
   };
 }
@@ -189,18 +196,21 @@ function readSession() { return loadedSession; }
 function applyPrefs() {
   const s = readSession();
   setRepeat(!!s.repeat);
-  el.trans.checked = !!s.trans;
+  el.trans.value = ['off', 'en', 'fr'].includes(s.trans) ? s.trans : (s.trans === true ? 'en' : 'off');
+  el.trans.closest('.app').classList.toggle('translations-on', el.trans.value !== 'off');
   el.riwaya.value = ['auto', 'hafs', 'warsh'].includes(s.riwaya) ? s.riwaya : 'auto';
   setFontScale(Number(s.fontScale) || 100, false);
 }
 
 function restorePlayback() {
+  if (PlayerCore.owner() === 'platform') return;
   const s = readSession();
   const i = state.reciters.findIndex(r => r.server === s.server);
   if (i < 0) return;
   selectReciter(i);
   if (s.surah && state.avail.has(s.surah)) {
     load(s.surah, false, { t: Number(s.t) || 0, d: Number(s.d) || 0 });
+    document.dispatchEvent(new CustomEvent('qp:player-restored'));
   }
 }
 

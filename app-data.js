@@ -157,6 +157,7 @@ function selectReciter(i) {
   reciterBox.setValue(i);
   fillSurahs();
   saveSession();
+  refreshFavBtn();
 }
 
 /* ---------- صورة القارئ (ويكيبيديا العربية) ---------- */
@@ -168,7 +169,19 @@ function setAvatar(name, pic, tok) {
   letter.textContent = name ? [...name][0] : _('ق');
   el.avatar.replaceChildren(letter);
   el.credit.hidden = true;
-  if (!pic) return;
+  if (!pic) {
+    const fallback = new Image();
+    fallback.alt = '';
+    fallback.addEventListener('load', () => {
+      if (tok === avatarToken && el.avatar.contains(fallback)) el.avatar.replaceChildren(fallback);
+    });
+    fallback.addEventListener('error', () => {
+      if (tok === avatarToken && el.avatar.contains(fallback)) el.avatar.replaceChildren(letter);
+    });
+    fallback.src = 'icons/icon-96.png';
+    el.avatar.replaceChildren(fallback);
+    return;
+  }
   const img = new Image();
   img.crossOrigin = 'anonymous'; // لتُحفظ الصورة في ذاكرة التطبيق وتظهر دون إنترنت
   img.referrerPolicy = 'no-referrer';

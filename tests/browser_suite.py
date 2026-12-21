@@ -84,6 +84,7 @@ def goview(pg, view):
 
 def wait_reciters(pg):
     pg.wait_for_function("document.getElementById('reciterInput') && !document.getElementById('reciterInput').disabled", timeout=8000)
+    goview(pg, 'quran')  # التطبيق يبدأ من الرئيسية
 
 def run():
     with sync_playwright() as p:
@@ -92,8 +93,8 @@ def run():
             b, pg, errs, _ = new_page(p, mobile)
             pg.goto(BASE); pg.wait_for_timeout(1000)
             tabs = pg.evaluate("[...document.querySelectorAll('.platform-nav button')].map(b=>b.dataset.view)")
-            check(f'{tag}: الأقسام السبعة موجودة', tabs == ['quran', 'live', 'tafsir', 'stories', 'lessons', 'library', 'records'], tabs)
-            for v in ['live', 'tafsir', 'stories', 'lessons', 'library', 'records', 'quran']:
+            check(f'{tag}: الأقسام الثمانية موجودة', tabs == ['home', 'quran', 'live', 'tafsir', 'stories', 'lessons', 'library', 'favorites'], tabs)
+            for v in ['home', 'live', 'tafsir', 'stories', 'lessons', 'library', 'favorites', 'quran']:
                 goview(pg, v); pg.wait_for_timeout(250)
             over = pg.evaluate("""(()=>{const W=innerWidth;const bad=[];document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;const r=e.getBoundingClientRect();if(r.width>1&&(r.right>W+2||r.left<-2)&&!e.closest('.platform-nav,.combo ul,.seg,.sr-list,.dl-list'))bad.push(e.className.toString().slice(0,30)||e.tagName)});return [...new Set(bad)].slice(0,5)})()""")
             check(f'{tag}: لا عناصر خارج الشاشة', not over, over)
@@ -173,19 +174,19 @@ def run():
         check('القائمة (هاتف): شريط التبويبات مخفي', pg.evaluate("getComputedStyle(document.querySelector('.platform-nav')).display") == 'none')
         pg.click('#menuBtn'); pg.wait_for_timeout(400)
         check('القائمة (هاتف): تُفتح من الزر', pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
-        check('القائمة (هاتف): تحتوي الصفحات السبع', pg.evaluate("document.querySelectorAll('.drawer-item').length") == 7)
-        pg.locator('.drawer-item[data-go="records"]').click(); pg.wait_for_timeout(500)
-        check('القائمة (هاتف): اختيار صفحة يفتحها', pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'records')
+        check('القائمة: تحتوي الصفحات الثماني', pg.evaluate("document.querySelectorAll('.drawer-item').length") == 8)
+        pg.locator('.drawer-item[data-go="library"]').click(); pg.wait_for_timeout(500)
+        check('القائمة (هاتف): اختيار صفحة يفتحها', pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'library')
         check('القائمة (هاتف): تُغلق بعد الاختيار', not pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
         pg.click('#menuBtn'); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         check('القائمة (هاتف): تُغلق بمفتاح Escape', not pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
-        check('القائمة (هاتف): الصفحة الحالية معلَّمة', pg.evaluate("document.querySelector('.drawer-item[data-go=\"records\"]').getAttribute('aria-current')") == 'page')
-        check('السجل: التسمية الجديدة على الصفحة', 'السجل' in (pg.locator('.drawer-item[data-go="records"]').text_content() or '') and 'السجلات' not in pg.content())
+        check('القائمة (هاتف): الصفحة الحالية معلَّمة', pg.evaluate("document.querySelector('.drawer-item[data-go=\"library\"]').getAttribute('aria-current')") == 'page')
+        check('السجل: لا بند مستقل للسجل، وسجل المكتبة الصوتية موجود', pg.evaluate("!document.querySelector('.drawer-item[data-go=\"records\"]')") and 'سجل المكتبة الصوتية' in (pg.locator('.drawer-item[data-go="library"]').text_content() or ''))
         b.close()
         b, pg, errs, mp3 = new_page(p, False)
         pg.goto(BASE); pg.wait_for_timeout(800)
-        check('القائمة (حاسوب): زر القائمة مخفي', pg.evaluate("getComputedStyle(document.getElementById('menuBtn')).display") == 'none')
-        check('القائمة (حاسوب): شريط التبويبات ظاهر', pg.evaluate("getComputedStyle(document.querySelector('.platform-nav')).display") != 'none')
+        check('القائمة (حاسوب): زر القائمة ظاهر', pg.evaluate("getComputedStyle(document.getElementById('menuBtn')).display") != 'none')
+        check('القائمة (حاسوب): شريط التبويبات مخفي', pg.evaluate("getComputedStyle(document.querySelector('.platform-nav')).display") == 'none')
         b.close()
 
         # --- T4e: القوالب الثلاثة والتباين المقاس فعلياً ---
@@ -217,13 +218,67 @@ def run():
         check('الخط: IBM Plex Sans Arabic محمّل فعلياً', pg.evaluate("document.fonts.check('16px \"IBM Plex Sans Arabic\"')") is True)
         loaded_weights = pg.evaluate("async () => { const r = await Promise.all([400,500,700].map(w => document.fonts.load(w + \" 16px 'IBM Plex Sans Arabic'\"))); return r.every(a => a.length > 0); }")
         check('الخط: الأوزان الثلاثة قابلة للتحميل', loaded_weights is True)
-        pg.evaluate("localStorage.setItem('qp:activity', JSON.stringify([{type:'quran',title:'البقرة',sub:'ماهر',ref:2,t:1}]))")
+        pg.evaluate("localStorage.setItem('qp:activity-reset-v2','1');localStorage.setItem('qp:activity', JSON.stringify([{type:'quran',title:'البقرة',sub:'ماهر',ref:2,t:1},{type:'platform',title:'إذاعة',sub:'بث',ref:'https://radio.example/ok.mp3',t:2}]))")
         pg.goto(BASE); pg.wait_for_timeout(800)
-        goview(pg,'records'); pg.wait_for_timeout(300)
-        stats=pg.evaluate("[...document.querySelectorAll('#recStats strong')].map(e=>e.textContent)")
-        check('السجل: الإحصاءات بأرقام غربية', stats == ['1','1','1','0'], stats)
+        goview(pg,'library'); pg.wait_for_timeout(300)
+        check('السجل: قسم الاستماع يعرض التلاوة فقط', pg.evaluate("document.querySelectorAll('#historyBox .media-item').length") == 1)
+        pg.locator('[data-logtab="radio"]').click(); pg.wait_for_timeout(200)
+        check('السجل: قسم الإذاعة يعرض البث فقط', pg.evaluate("document.querySelectorAll('#historyBox .media-item').length") == 1)
+        pg.locator('[data-logtab="video"]').click(); pg.wait_for_timeout(200)
+        check('السجل: قسم الفيديو فارغ بوضوح', 'لا توجد تسجيلات فيديو' in pg.evaluate("document.getElementById('historyBox').textContent"))
         check('الخط: لا أخطاء صفحة', not errs, errs)
         pg.evaluate("localStorage.removeItem('qp:activity')")
+        b.close()
+
+        # --- T8: الرئيسية والبطاقات ---
+        b, pg, errs, mp3 = new_page(p, True)
+        pg.goto(BASE); pg.wait_for_timeout(900)
+        check('الرئيسية: تبدأ التطبيق', pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'home')
+        check('الرئيسية: سبع بطاقات', pg.evaluate("document.querySelectorAll('.home-card').length") == 7)
+        check('الرئيسية: تعريف بالمنصة', pg.evaluate("!!document.querySelector('.intro-title') && document.querySelector('.intro-title').textContent.includes('المسلم')"))
+        pg.locator('.home-card button[data-go="favorites"]').click(); pg.wait_for_timeout(400)
+        check('البطاقة: الزر عرض يفتح الصفحة المطلوبة', pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'favorites')
+        check('الصفحات: لا خروج عن الشاشة', not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"))
+        b.close()
+
+        # --- T9: المفضلة: إضافة من المشغل ثم تشغيل من الصفحة ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); wait_reciters(pg)
+        pg.click('#reciterInput'); pg.wait_for_timeout(300)
+        pg.locator('#reciterList li[data-i]').nth(1).click(); pg.wait_for_timeout(300)
+        pg.select_option('#surahSelect', value='2'); pg.wait_for_timeout(500)
+        pg.evaluate("document.getElementById('favBtn').click()"); pg.wait_for_timeout(300)
+        check('المفضلة: زر النجمة يصبح مفعّلاً', pg.evaluate("document.getElementById('favBtn').getAttribute('aria-pressed')") == 'true')
+        goview(pg, 'favorites'); pg.wait_for_timeout(400)
+        check('المفضلة: التلاوة تظهر في القائمة', pg.evaluate("document.querySelectorAll('#favSurahs .media-item').length") == 1)
+        pg.locator('#favSurahs .media-item button').first.click(); pg.wait_for_timeout(700)
+        check('المفضلة: التشغيل من القائمة يعيد التلاوة', pg.evaluate("state.surah") == 2 and pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'quran')
+        b.close()
+
+        # --- T10: سجل المكتبة الصوتية: إعادة الاستماع ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.add_init_script("localStorage.setItem('qp:activity-reset-v2','1');localStorage.setItem('qp:activity', JSON.stringify([{type:'quran',title:'البقرة',sub:'مشاري العفاسي',ref:2,t:1}]))")
+        pg.goto(BASE); wait_reciters(pg)
+        goview(pg, 'library'); pg.wait_for_timeout(400)
+        check('السجل: يعرض التلاوة المسجلة', pg.evaluate("document.querySelectorAll('#historyBox .media-item').length") == 1)
+        pg.locator('#historyBox .media-item button').first.click(); pg.wait_for_timeout(700)
+        check('السجل: إعادة الاستماع تختار القارئ والسورة', pg.evaluate("state.reciter && state.reciter.name") == 'مشاري العفاسي' and pg.evaluate("state.surah") == 2)
+        b.close()
+
+        # --- T11: الرئيسية بلا مشغل، وشريط الأيقونات يتوسع ---
+        b, pg, errs, mp3 = new_page(p, False)
+        pg.goto(BASE); pg.wait_for_timeout(900)
+        check('الرئيسية: المشغل مخفي', pg.evaluate("document.querySelector('.player').hidden") is True)
+        check('الشريط: الأسماء مخفية والأيقونات ظاهرة', pg.evaluate("[...document.querySelectorAll('.drawer-item span')].every(s=>getComputedStyle(s).display==='none')") and pg.evaluate("document.querySelectorAll('.drawer-item .ico').length") == 8)
+        check('الشريط: زر القائمة قبل الشعار', pg.evaluate("document.getElementById('menuBtn').compareDocumentPosition(document.querySelector('.topbar .logo')) & Node.DOCUMENT_POSITION_FOLLOWING") != 0)
+        pg.click('#menuBtn'); pg.wait_for_timeout(400)
+        check('الشريط: يتوسع بالأسماء عند الضغط على ☰', pg.evaluate("[...document.querySelectorAll('.drawer-item span')].every(s=>getComputedStyle(s).display!=='none')"))
+        pg.locator('.drawer-item[data-go="live"]').click(); pg.wait_for_timeout(500)
+        check('الشريط: اختيار صفحة يفتحها ويعود إلى الأيقونات', pg.evaluate("document.querySelector('.platform-tab.active').dataset.view") == 'live' and not pg.evaluate("document.getElementById('drawer').classList.contains('open')"))
+        check('البث: المشغل يظهر عند مغادرة الرئيسية', pg.evaluate("document.querySelector('.player').hidden") is False)
+        goview(pg,'home'); pg.wait_for_timeout(300)
+        check('الرئيسية: المشغل يختفي عند العودة إليها', pg.evaluate("document.querySelector('.player').hidden") is True)
+        check('البطاقات: كل بطاقة فيها صورة وملخص وزر', pg.evaluate("[...document.querySelectorAll('.home-card')].every(c=>c.querySelector('svg.thumb') && c.querySelector('p').textContent.trim().length>5 && c.querySelector('button[data-go]'))"))
         b.close()
 
         # --- T5: البحث في الآيات ---

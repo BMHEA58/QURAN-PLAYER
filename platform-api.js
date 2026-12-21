@@ -82,52 +82,9 @@ const PlatformApi = (() => {
     };
   });
 
-  const recKey = r => `${r.via}:${r.code}`;
-  const riwayahs = x => (Array.isArray(x.riwayahs) ? x.riwayahs : []).map(v => text(v)).filter(Boolean).join('، ');
   // اسم يجمع القارئ واسم التلاوة دون تكرار: «القارئ — التلاوة»
-  const labelOf = (reciter, x) => {
-    const a = text(reciter), b = text(x.name) || text(x.title);
-    return a && b && !b.includes(a) ? `${a} — ${b}` : (b || a || text(idOf(x)));
-  };
 
-  function normLibraryV4(p) {
-    const reciters = rowsOf(p, o => Array.isArray(o.recitations) && o.recitations.length);
-    const rows = [];
-    for (const r of reciters) {
-      for (const x of r.recitations) {
-        if (!x || typeof x !== 'object') continue;
-        const code = idOf(x);
-        if (code === undefined) continue;
-        rows.push({ via: 'v4', code, name: labelOf(r.name, x), sub: riwayahs(x) || text(x.riwayah || x.riwaya || x.rewaya || x.moshaf), style: text(x.style) });
-      }
-    }
-    return rows.map(r => ({ ...r, key: recKey(r) }));
-  }
   // استجابة مباشرة لقائمة التلاوات (بلا تغليف بالقرّاء)
-  function normRecitationsV4(p) {
-    return rowsOf(p, o => idOf(o) !== undefined && (nameOf(o) || o.reciter)).map(x => {
-      const r = { via: 'v4', code: idOf(x), name: labelOf(x.reciter, x), sub: riwayahs(x) || text(x.riwayah || x.riwaya || x.rewaya || x.moshaf), style: text(x.style) };
-      return { ...r, key: recKey(r) };
-    });
-  }
-  function normLibraryV3(p) {
-    const reciters = rowsOf(p, o => Array.isArray(o.moshaf) && o.moshaf.length);
-    const rows = [];
-    for (const r of reciters) {
-      for (const m of r.moshaf) {
-        if (!m || !isHttp(m.server) || !m.surah_list) continue;
-        const code = `${r.id}-${m.id}`;
-        const server = toHttps(m.server).replace(/\/*$/, '/');
-        rows.push({ via: 'v3', code, key: `v3:${code}`, name: text(r.name), sub: text(m.name), server, list: String(m.surah_list) });
-      }
-    }
-    return rows;
-  }
-  const normSuwarV3 = p => {
-    const map = {};
-    rowsOf(p, o => o.id !== undefined && text(o.name)).forEach(o => { map[o.id] = text(o.name); });
-    return map;
-  };
 
   /* ---------- الشبكة: مهلة + إعادة محاولة + إلغاء ---------- */
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -223,33 +180,10 @@ const PlatformApi = (() => {
       : { url: `${V4}/tafsirs/${enc(s.id)}/items?all=true&language=${enc(lang)}`, parse: normItems }
   ], signal), o);
 
-  const library = (lang, o) => cached(`library:${lang}`, signal => firstOk([
-    { url: `${V4}/reciters?all=true&include=recitations&locale=${enc(lang)}`, parse: normLibraryV4 },
-    { url: `${V4}/recitations?all=true&locale=${enc(lang)}`, parse: normRecitationsV4 },
-    { url: `${V3}/reciters?language=${enc(v3Lang(lang))}`, parse: normLibraryV3 }
-  ], signal), o);
-
-  const suwarNames = (lang, o) => cached(`suwar:${lang}`, async signal =>
-    normSuwarV3(await fetchJSON(`${V3}/suwar?language=${enc(v3Lang(lang))}`, { signal })), o);
-
-  // سور تلاوة: v4 من واجهتها، وv3 تُبنى الروابط من خادم المصحف + قائمة السور (أسماء السور اختيارية)
-  async function surahs(rec, lang, o = {}) {
-    if (rec.via === 'v3') {
-      let names = {};
-      try { names = (await suwarNames(lang, o)).data || {}; } catch (err) { if (err.name === 'AbortError') throw err; }
-      const rows = String(rec.list).split(',').map(Number).filter(n => n > 0 && n <= 114)
-        .map(n => ({ id: n, num: n, title: names[n] || '', url: `${rec.server}${pad3(n)}.mp3`, sub: '' }));
-      return { data: rows, stale: false };
-    }
-    return cached(`surahs:${rec.key}:${lang}`, signal => firstOk([
-      { url: `${V4}/recitations/${encPath(rec.code)}/surahs?all=true&locale=${enc(lang)}`, parse: normItems }
-    ], signal), o);
-  }
-
   return {
-    radios, series, items, library, surahs,
+    radios, series, items,
     fetchJSON, firstOk, cached, rowsOf, pickUrl, v3Lang,
-    parsers: { normStations, normSeries, normItems, normLibraryV4, normRecitationsV4, normLibraryV3, normSuwarV3 },
+    parsers: { normStations, normSeries, normItems },
     _memory: memory, TTL, TIMEOUT
   };
 })();

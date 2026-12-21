@@ -7,11 +7,15 @@
   --quran:"Amiri Quran","Traditional Arabic",serif;
   color-scheme:dark;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-color:var(--gold) transparent;scrollbar-width:thin}
+*::-webkit-scrollbar{width:.65rem;height:.65rem}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{border:2px solid var(--deep);border-radius:999px;background:var(--gold)}
+*::-webkit-scrollbar-thumb:hover{background:var(--mute)}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
-body{background:var(--ink);color:var(--text);font:400 1rem/1.6 var(--ui)}
+body{background-color:var(--ink);background-image:repeating-linear-gradient(45deg,transparent 0 15px,var(--zellij-line) 15.5px 16.5px,transparent 17px 32px),repeating-linear-gradient(-45deg,transparent 0 15px,var(--zellij-line) 15.5px 16.5px,transparent 17px 32px);background-size:48px 48px;color:var(--text);font:400 1rem/1.6 var(--ui)}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ico{width:1.3rem;height:1.3rem;fill:currentColor;flex:none}
@@ -21,13 +25,21 @@ button,select,input{font:inherit;color:inherit}
 
 /* الشريط العلوي */
 .topbar{position:relative;z-index:30;flex:none;background:linear-gradient(180deg,var(--lift),var(--deep));border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.4);
-  padding:env(safe-area-inset-top) calc(.9rem + env(safe-area-inset-right)) .6rem calc(.9rem + env(safe-area-inset-left))}
+  padding:env(safe-area-inset-top) calc(.9rem + env(safe-area-inset-right)) 0 calc(.9rem + env(safe-area-inset-left))}
 .titlebar{position:relative;display:flex;align-items:center;gap:.65rem;min-height:3.4rem}
-.logo{flex:none;width:2.5rem;height:2.5rem;border-radius:.6rem;object-fit:cover}
-.brand{margin:0;flex:1;min-width:0;font:700 1.1rem/1.3 var(--ui);color:var(--gold)}
+.logo{flex:none;width:3rem;height:3rem;padding:2px;border:2px solid var(--gold);border-radius:1rem;object-fit:cover;box-shadow:0 0 0 2px var(--line),0 3px 10px rgba(0,0,0,.28)}
+.brand{margin:0;flex:1;min-width:0;font:700 clamp(1.3rem,2vw,1.85rem)/1.2 var(--ui);color:var(--gold);text-shadow:0 1px 8px var(--line)}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;padding-top:.5rem;border-top:1px solid var(--line)}
 .tools .combo{grid-column:1/-1}
 .titlebar .icon-btn{flex:none;border:1px solid var(--line)}
+.theme-picker{position:relative;display:flex;flex:none;width:2.6rem;height:2.6rem}
+.theme-picker:hover{background:var(--lift)}
+.theme-picker::before{content:"";position:absolute;z-index:1;top:50%;left:50%;width:1.3rem;height:1.3rem;transform:translate(-50%,-50%);background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18h1.8a2 2 0 0 0 1.5-3.3c-.7-.8-.1-2.1 1-2.1H18a3 3 0 0 0 3-3 9 9 0 0 0-6-8.5'/%3E%3Ccircle cx='7.5' cy='10' r='1' fill='white'/%3E%3Ccircle cx='12' cy='6.8' r='1' fill='white'/%3E%3Ccircle cx='16.5' cy='9' r='1' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18h1.8a2 2 0 0 0 1.5-3.3c-.7-.8-.1-2.1 1-2.1H18a3 3 0 0 0 3-3 9 9 0 0 0-6-8.5'/%3E%3Ccircle cx='7.5' cy='10' r='1' fill='white'/%3E%3Ccircle cx='12' cy='6.8' r='1' fill='white'/%3E%3Ccircle cx='16.5' cy='9' r='1' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+#themeSelect{appearance:none;-webkit-appearance:none;width:100%;min-width:100%;max-width:100%;height:100%;min-height:100%;padding:0;border:0;border-radius:50%;background-color:transparent;background-image:none;color:transparent;font-size:0;cursor:pointer;color-scheme:inherit}
+#themeSelect option{background:var(--deep);color:var(--text);font-size:.95rem}
+#themeSelect option:checked{background:var(--lift);color:var(--gold)}
+#themeSelect option:hover{background:var(--lift)}
+#themeSelect:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tools select,.btn,.toggle{min-height:2.5rem;border:1px solid var(--line);border-radius:.6rem;background:var(--ink);padding:0 .7rem}
 .tools select{width:100%;min-width:0}
 .btn,.toggle{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;font-size:.92rem}
@@ -48,25 +60,29 @@ button,select,input{font:inherit;color:inherit}
   border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);
   font:400 .95rem/1 var(--ui);vertical-align:middle}
 .trans{display:none;margin:.1rem 0 .9rem;font:400 .95rem/1.6 var(--ui);color:var(--mute);direction:ltr;text-align:center}
-.app:has(#translationToggle:checked) .trans{display:block}
+.app.translations-on .trans{display:block}
 
 /* المشغل (الهاتف) */
-.player{flex:none;display:grid;gap:.5rem;background:var(--deep);border-top:1px solid var(--line);
+.player{flex:none;display:flex;flex-direction:column;gap:.5rem;background:var(--deep);border-top:1px solid var(--line);
   padding:.7rem calc(.9rem + env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) calc(.9rem + env(safe-area-inset-left))}
-.now{display:flex;align-items:center;gap:.7rem}
+.now{display:flex;flex-direction:column;align-items:center;gap:.7rem;text-align:center;order:1}
 .avatar{flex:none;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;
   background:var(--lift);border:1.5px solid var(--gold);color:var(--gold);font:400 1.5rem/1 var(--quran)}
-.now-surah{font-weight:700}
-.now-reciter{color:var(--mute);font-size:.88rem}
-.seek{display:flex;align-items:center;gap:.6rem;direction:ltr;color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums}
+.now-title-line{display:flex;flex-direction:column;align-items:center;gap:.3rem;line-height:1.4;direction:rtl}
+.now-title-details{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.35rem}
+.now-surah{font-family:var(--ui);font-size:1rem;font-weight:700;color:var(--text)}
+.now-reciter{font-family:var(--ui);font-size:1rem;font-weight:700;color:var(--text)}
+.now-riwaya{font-family:var(--ui);font-size:1rem;font-weight:700;color:var(--text)}
+.now-reciter{color:var(--text);font-size:1rem}
+.seek{display:flex;align-items:center;gap:.6rem;direction:ltr;color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums;order:2}
 .seek input{flex:1;min-width:0;accent-color:var(--gold)}
-.controls{display:flex;justify-content:center;align-items:center;gap:.35rem;direction:ltr}
+.controls{display:flex;justify-content:center;align-items:center;gap:.35rem;direction:ltr;margin-top:auto;order:4}
 .icon-btn{display:grid;place-items:center;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
 .icon-btn:hover{background:var(--lift)}
 .icon-btn[aria-pressed="true"]{color:var(--gold)}
 .play{width:3.3rem;height:3.3rem;background:var(--gold);color:var(--ink)}
 .play:hover{background:#e3c25a}
-.dl{display:flex;align-items:center;gap:.6rem;color:var(--mute);font-size:.85rem}
+.dl{display:flex;align-items:center;gap:.6rem;color:var(--mute);font-size:.85rem;order:3}
 .avatar{overflow:hidden}
 .avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .now-credit{font-size:.72rem;color:var(--mute)}
@@ -104,6 +120,12 @@ select:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
 .combo li{padding:.5rem .7rem;border-radius:.4rem;cursor:pointer}
 .combo li.active{background:var(--lift)}
 .combo li[aria-selected="true"]{color:var(--gold)}
+.combo li.has-favorite{display:flex;align-items:center;gap:.35rem}
+.combo-option-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.combo-favorite{display:grid;place-items:center;flex:none;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer}
+.combo-favorite:hover{background:var(--lift);color:var(--text)}
+.combo-favorite[aria-pressed="true"]{color:var(--gold)}
+.combo-favorite .ico{width:1.15rem;height:1.15rem}
 .combo li.empty{color:var(--mute);cursor:default}
 .dl-target{display:grid;gap:.4rem;margin:.6rem 0;font-size:.92rem}
 .dl-target label{display:flex;gap:.5rem;align-items:flex-start;cursor:pointer}
@@ -152,20 +174,28 @@ html:not([lang="ar"]) .surah-head h2{font-family:var(--ui);font-size:1.7rem}
 @media (prefers-reduced-motion:reduce){.player.loading .play::after{animation-duration:3s}}
 
 /* الكمبيوتر (16:9): المشغل في جهة والنص في الجهة المقابلة */
+@media (max-width:699px){
+  .player .now{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem;text-align:start}
+  .player .avatar{display:none}
+  .player.quran-playing .now{grid-template-columns:2.5rem minmax(0,1fr) auto}
+  .player.quran-playing .avatar{display:grid;width:2.5rem;height:2.5rem;font-size:1.25rem}
+  .player .now-title-line{align-items:flex-start;text-align:start}
+  .player .now-title-details{justify-content:flex-start}
+}
 @media (min-width:1000px){
   .app{display:grid;grid-template-columns:minmax(340px,400px) 1fr;grid-template-rows:auto minmax(0,1fr)}
   .topbar{grid-column:1/-1;padding-inline:1.5rem}
-  .brand{font-size:1.25rem}
+  .brand{font-size:clamp(1.5rem,2vw,1.9rem)}
   .tools{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
   .tools select{width:12rem}
   .tools .combo{width:20rem}
-  .player{grid-column:1;grid-row:2;align-content:start;gap:1.2rem;padding:2rem;border-top:0;border-inline-end:1px solid var(--line);overflow-y:auto}
+  .player{grid-column:1;grid-row:2;align-items:stretch;gap:1.2rem;padding:2rem;border-top:0;border-inline-end:1px solid var(--line);overflow:hidden;overscroll-behavior:none}
   .reader{grid-column:2;grid-row:2;padding:2.5rem}
   .controls{gap:.6rem}
   .now{flex-direction:column;text-align:center;gap:1rem;position:relative}
   #savedBtn{position:absolute;top:0;inset-inline-end:0}
-  .avatar{width:11rem;height:11rem;font-size:5rem}
-  .now-surah{font-size:1.4rem}
+  .avatar{width:min(100%,11rem);height:auto;aspect-ratio:1;font-size:5rem}
+  .now-surah{font-size:1rem}
   .ayahs{font-size:calc(2rem*var(--ayah-scale,1))}
 }
 

@@ -5,7 +5,7 @@
    - الخطوط: من الذاكرة مع تحديث خلفي
    - الصوت: لا يعترضه هذا الملف (يُدار في المرحلة 6 عبر التنزيل الصريح) */
 
-const VERSION = 'V2.9.2';
+const VERSION = 'V2.12.31';
 const SHELL = `qp-shell-${VERSION}`;
 const API = 'quran-api-v1';
 const FONTS = 'qp-fonts-v1';
@@ -14,7 +14,7 @@ const KEEP = [SHELL, API, FONTS, IMAGES, 'quran-audio-v1'];
 const NET_TIMEOUT = 4000; // بعدها نستخدم النسخة المحفوظة إن وُجدت (اتصال بطيء)
 
 const SHELL_FILES = [
-  './', 'index.html', 'theme.css', 'style.css', 'fonts/IBMPlexSansArabic-Regular.woff2', 'fonts/IBMPlexSansArabic-Medium.woff2', 'fonts/IBMPlexSansArabic-Bold.woff2', 'platform.css', 'player-core.js', 'activity.js', 'platform-api.js', 'platform.js', 'library-index.json', 'session.js', 'app-core.js', 'app-data.js', 'app-player.js', 'app-text.js', 'app-search.js', 'app-offline.js', 'app-ui.js', 'app-boot.js', 'i18n.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
+  './', 'index.html', 'quran.html', 'live.html', 'tafsir.html', 'stories.html', 'lessons.html', 'library.html', 'favorites.html', 'theme.css', 'style.css', 'fonts/IBMPlexSansArabic-Regular.woff2', 'fonts/IBMPlexSansArabic-Medium.woff2', 'fonts/IBMPlexSansArabic-Bold.woff2', 'platform.css', 'player-core.js', 'activity.js', 'favorites.js', 'platform-api.js', 'platform.js', 'session.js', 'app-core.js', 'app-data.js', 'app-player.js', 'app-text.js', 'app-search.js', 'app-offline.js', 'app-ui.js', 'app-boot.js', 'i18n.js', 'storage.js', 'combobox.js', 'quran-data.js', 'search.js', 'images.js', 'manifest.json', 'offline.html',
   'icons/icon-32.png', 'icons/icon-72.png', 'icons/icon-96.png', 'icons/icon-128.png',
   'icons/icon-144.png', 'icons/icon-152.png', 'icons/icon-192.png', 'icons/icon-384.png',
   'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
@@ -67,13 +67,14 @@ async function trim(cacheName, max) { // نحدّ عدد الصور المحفو
 }
 
 async function navigate(event) {
+  const req = event.request;
   const cache = await caches.open(SHELL);
-  const cached = await cache.match('index.html');
-  const net = fetch(new Request(event.request.url, { cache: 'no-cache' }))
-    .then(res => { if (res.ok) cache.put('index.html', res.clone()); return res; });
+  const cached = await cache.match(req, { ignoreSearch: true });
+  const net = fetch(new Request(req, { cache: 'no-cache' }))
+    .then(res => { if (res.ok) cache.put(req, res.clone()); return res; });
   if (cached) { event.waitUntil(net.catch(() => {})); return cached; }
   try { return await net; } catch {
-    return (await cache.match('offline.html')) || Response.error();
+    return (await cache.match('index.html')) || (await cache.match('offline.html')) || Response.error();
   }
 }
 

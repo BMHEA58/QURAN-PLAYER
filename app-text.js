@@ -92,7 +92,7 @@ async function renderText(id) {
     el.basmala.hidden = !surah.basmala;
     const s = state.suwar.get(id) || {}; // قائمة الأسماء قد تنقص مؤقتاً: لا نكسر عرض النص
     el.info.textContent = [s.makki ? _('مكية') : _('مدنية'), ayahCount(surah.count || surah.ayahs.length), riwayaNote(rw)].join(I18n.sep);
-    if (el.trans.checked) showTranslation(id, token);
+    if (el.trans.value !== 'off') showTranslation(id, token);
   } catch (err) {
     console.error(err);
     if (token !== textToken) return;
@@ -105,9 +105,10 @@ async function renderText(id) {
 
 async function showTranslation(id, token) {
   try {
-    const translationCode = $('translationLanguage').value === 'fr' ? 'fr.hamidullah' : 'en.sahih';
+    const translationCode = el.trans.value === 'fr' ? 'fr.hamidullah' : 'en.sahih';
     const tr = await QuranData.getTranslation(id, translationCode);
     if (token !== textToken) return;
+    el.ayahs.closest('.app').classList.add('translations-on');
     const spans = el.ayahs.querySelectorAll('.trans');
     if (spans.length !== tr.length) { // الترجمة بترقيم حفص
       return toast(_('الترجمة بترقيم حفص ولا تطابق عدد آيات هذه السورة في الرواية المعروضة.'));

@@ -37,3 +37,14 @@ const Activity = (() => {
   }
   return { record, list, stats, clear, remove, MAX };
 })();
+
+// إعادة ضبط السجل إلى الصفر مرة واحدة مع هذا الإصدار (بطلب المالك): تُحذف السجلات القديمة، ثم يبدأ التسجيل من جديد
+(function resetOnce() {
+  try {
+    if (!localStorage.getItem('qp:activity-reset-v2')) {
+      localStorage.removeItem('qp:activity');
+      localStorage.setItem('qp:activity-reset-v2', '1');
+    }
+  } catch { /* تجاهل */ }
+})();
+

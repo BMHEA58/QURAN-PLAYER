@@ -45,8 +45,9 @@ const html = read('index.html');
 for (const match of html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^"]+)"/g)) {
   const asset = match[1];
   if (!local(asset)) continue;
-  if (!existsSync(p(asset))) fail('index.html يستدعي ملفاً غير موجود: ' + asset);
-  if (asset.startsWith('icons/') && !shell.includes(asset)) fail('أيقونة الصفحة غير محفوظة للعمل دون إنترنت: ' + asset);
+  const file = asset.split(/[?#]/, 1)[0];
+  if (!existsSync(p(file))) fail('index.html يستدعي ملفاً غير موجود: ' + asset);
+  if (file.startsWith('icons/') && !shell.includes(file)) fail('أيقونة الصفحة غير محفوظة للعمل دون إنترنت: ' + asset);
 }
 for (const icon of manifest.icons || []) {
   if (!shell.includes(icon.src)) fail('أيقونة manifest غير محفوظة للعمل دون إنترنت: ' + icon.src);
@@ -82,7 +83,7 @@ if (!/const audio = PlayerCore\.element/.test(appSrc)) fail('صفحة القرآ
 if (!/PlayerCore\.claim\('quran'\)/.test(appSrc)) fail('بدء التلاوة لا يطلب ملكية الصوت');
 if (!/PlayerCore\.claim\('platform'\)/.test(platformSrc)) fail('مشغل المنصة لا يطلب ملكية الصوت');
 if (!/PlayerCore\.element/.test(platformSrc)) fail('مشغل المنصة لا يستخدم عنصر الصوت المركزي');
-if (!/window\.QuranPlatform\s*=\s*\{\s*showView,\s*stop\s*\}/.test(platformSrc)) fail('واجهة إيقاف مشغل المنصة غير متاحة للتكامل');
+if (!/window\.QuranPlatform\s*=\s*\{\s*showView,\s*stop(?:,\s*pageTitle)?\s*\}/.test(platformSrc)) fail('واجهة إيقاف مشغل المنصة غير متاحة للتكامل');
 if (/id="platformAudio"[^>]*\bcontrols\b/.test(html)) fail('مشغل المنصة ما زال يستخدم عناصر التحكم الافتراضية للمتصفح');
 if (!/\.platform-view\s*\{[^}]*display:\s*flex[^}]*min-height:\s*0/s.test(platformCss)) fail('تخطيط المنصة لا يحدد مساحة مرنة قابلة للتمرير');
 if (!/@media\s*\(max-width:\s*620px\)/.test(platformCss)) fail('تنسيقات الهاتف للمنصة مفقودة');
